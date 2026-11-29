@@ -63,6 +63,15 @@ export const projects = [
     url: `${import.meta.env.BASE_URL}research/jbm-ai-cybersecurity-frontier/`,
   },
   {
+    number: '09',
+    title: 'The rise of CVEs in correlation to AI (cyber) capabilities',
+    type: 'AI security / threat intelligence',
+    description: 'Quarterly CVE surges vs. frontier AI releases, the ARTEX autonomous pentest framework, how APTs use jailbroken models, and why the defender patch window is collapsing.',
+    tools: ['CVE Surge', 'ARTEX', 'APT Jailbreaks', 'Defender Window'],
+    status: 'Interactive threat dossier',
+    url: `${import.meta.env.BASE_URL}research/jbm-cve-ai-correlation/`,
+  },
+  {
     number: '07',
     title: 'Can decoys mislead AI attackers?',
     type: 'AI security review',

@@ -44,7 +44,7 @@ export default function ResearchSection() {
           <h2>Understand the systems you use.</h2>
         </div>
         <p>
-          Eight visual guides and technical dossiers with everyday examples, clear explanations,
+          Nine visual guides and technical dossiers with everyday examples, clear explanations,
           and links to original evidence.
         </p>
       </header>
