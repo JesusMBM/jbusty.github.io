@@ -1648,3 +1648,246 @@ p {
     margin-left: 0;
   }
 }
+
+/* ==========================================================================
+   Full-Viewport ASCII Lotus Home Screen Gate & Warp Transition
+   ========================================================================== */
+
+.site-shell {
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+.lotus-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lotus-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  z-index: 0;
+  filter: drop-shadow(0 0 18px rgba(167, 139, 250, 0.32));
+  transition: filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lotus-gate.is-exiting .lotus-canvas {
+  filter: drop-shadow(0 0 38px rgba(216, 180, 254, 0.72)) brightness(1.35);
+}
+
+.lotus-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(8, 6, 15, 0) 26%, rgba(8, 6, 15, 0.52) 68%, rgba(8, 6, 15, 0.92) 100%),
+    linear-gradient(180deg, rgba(8, 6, 15, 0.5) 0%, rgba(8, 6, 15, 0) 24%, rgba(8, 6, 15, 0.22) 72%, rgba(8, 6, 15, 0.94) 100%);
+}
+
+.lotus-shock-ring {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  z-index: 2;
+  width: 24vmin;
+  height: 24vmin;
+  border-radius: 999px;
+  border: 2px solid rgba(216, 180, 254, 0.85);
+  box-shadow:
+    0 0 40px 8px rgba(124, 58, 237, 0.65),
+    inset 0 0 32px rgba(216, 180, 254, 0.45);
+  transform: translate3d(-50%, -50%, 0) scale(0.2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lotus-shock-ring.active {
+  animation: lotusShockwave 0.76s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lotusShockwave {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(-50%, -50%, 0) scale(0.35);
+  }
+  65% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(7.5);
+  }
+}
+
+.lotus-chrome {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px clamp(18px, 4vw, 40px);
+  pointer-events: none;
+}
+
+.lotus-meta {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: rgba(216, 180, 254, 0.68);
+  text-transform: uppercase;
+}
+
+.lotus-center {
+  position: relative;
+  z-index: 3;
+  margin: auto auto clamp(32px, 7vh, 72px);
+  padding: 0 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.lotus-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  border-radius: 999px;
+  background: rgba(8, 6, 15, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.lotus-tagline {
+  margin: 2px 0 6px;
+  font-family: var(--display);
+  font-size: clamp(1.45rem, 3.2vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--ink);
+  text-shadow: 0 4px 28px rgba(8, 6, 15, 0.92);
+}
+
+.lotus-enter-btn {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 26px;
+  border: 1px solid rgba(216, 180, 254, 0.56);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.9), rgba(167, 139, 250, 0.82));
+  color: #08060f;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 0 0 1px rgba(248, 245, 255, 0.22) inset,
+    0 12px 34px -8px rgba(124, 58, 237, 0.78);
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+}
+
+.lotus-enter-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 0 0 1px rgba(248, 245, 255, 0.36) inset,
+    0 18px 44px -6px rgba(167, 139, 250, 0.92);
+}
+
+.lotus-enter-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.lotus-enter-arrow {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lotus-enter-btn:hover .lotus-enter-arrow {
+  transform: translateX(4px);
+}
+
+.lotus-hint {
+  margin: 4px 0 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: rgba(166, 158, 192, 0.78);
+}
+
+.lotus-skip {
+  pointer-events: auto;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(216, 180, 254, 0.72);
+  transition: color 0.2s ease;
+}
+
+.lotus-skip:hover {
+  color: var(--ink);
+}
+
+.ascii-hud-lotus {
+  color: var(--lime);
+  border-color: rgba(216, 180, 254, 0.32);
+  background: rgba(124, 58, 237, 0.16);
+}
+
+.ascii-hud-lotus:hover {
+  background: rgba(124, 58, 237, 0.34);
+  border-color: rgba(216, 180, 254, 0.6);
+}
+
+@media (max-width: 640px) {
+  .lotus-meta-right {
+    display: none;
+  }
+
+  .lotus-chrome {
+    padding: 14px 16px;
+  }
+
+  .lotus-center {
+    margin-bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lotus-shock-ring.active {
+    animation: none;
+  }
+}

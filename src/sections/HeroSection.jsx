@@ -436,7 +436,7 @@ function SystemMap() {
   )
 }
 
-export default function HeroSection() {
+export default function HeroSection({ onReplayLotus }) {
   const reduced = useReducedMotion() === true
   const [asciiMode, setAsciiMode] = useState('wave')
   const [asciiPaused, setAsciiPaused] = useState(false)
@@ -494,6 +494,15 @@ export default function HeroSection() {
             >
               {asciiPaused || reduced ? 'Play' : 'Pause'}
             </button>
+            {onReplayLotus ? (
+              <button
+                type="button"
+                className="ascii-hud-btn ascii-hud-lotus"
+                onClick={onReplayLotus}
+              >
+                ✦ Lotus
+              </button>
+            ) : null}
           </div>
           <span>Wichita, Kansas</span>
         </div>
