@@ -5,12 +5,12 @@ const RAMP = ' .,:;+xX08S#@'
 const RAMP_LEN = RAMP.length - 1
 
 const PALETTE = [
-  'rgba(124, 58, 237, 0.24)',
-  'rgba(139, 92, 246, 0.40)',
-  'rgba(167, 139, 250, 0.58)',
-  'rgba(216, 180, 254, 0.76)',
-  'rgba(103, 232, 249, 0.84)',
-  'rgba(248, 245, 255, 0.94)',
+  'rgba(124, 58, 237, 0.14)',
+  'rgba(139, 92, 246, 0.22)',
+  'rgba(167, 139, 250, 0.30)',
+  'rgba(192, 132, 252, 0.38)',
+  'rgba(129, 140, 248, 0.44)',
+  'rgba(216, 180, 254, 0.50)',
 ]
 
 // Pre-renders all (RAMP x PALETTE) glyphs ONCE onto a tiny sprite sheet

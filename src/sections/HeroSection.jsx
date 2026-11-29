@@ -171,13 +171,15 @@ const rise = (reduced, delay) => ({
 
 function TitleLine({ words, accent = false, reduced = false, delay = 0 }) {
   const line = words.map((word, index) => (
-    <motion.span
-      key={word}
-      style={{ display: 'inline-block', color: accent ? undefined : 'inherit', whiteSpace: 'pre' }}
-      {...rise(reduced, delay + index * 0.06)}
-    >
-      {index === 0 ? word : ` ${word}`}
-    </motion.span>
+    <Fragment key={word}>
+      {index > 0 ? ' ' : null}
+      <motion.span
+        style={{ display: 'inline-block', color: accent ? undefined : 'inherit' }}
+        {...rise(reduced, delay + index * 0.06)}
+      >
+        {word}
+      </motion.span>
+    </Fragment>
   ))
 
   if (!accent) return line
