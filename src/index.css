@@ -2393,3 +2393,92 @@ main#main {
     gap: 16px;
   }
 }
+
+/* ==========================================================================
+   designs.here Craft Layer: Lit-from-Below Bento, Segmented Control & Status
+   ========================================================================== */
+
+.resume-snapshot,
+.research-card,
+.experience-item,
+.skill-group {
+  border-color: rgba(255, 255, 255, 0.08);
+  background-image:
+    radial-gradient(80% 55% at 50% 108%, rgba(124, 58, 237, 0.22) 0%, rgba(124, 58, 237, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 28%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(167, 139, 250, 0.24),
+    0 16px 40px -22px rgba(0, 0, 0, 0.85);
+}
+
+.research-card:hover,
+.experience-item:hover {
+  border-color: rgba(167, 139, 250, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(216, 180, 254, 0.45),
+    0 22px 48px -20px rgba(124, 58, 237, 0.32);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.12);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.78);
+}
+
+.segmented-control {
+  padding: 4px;
+  gap: 3px;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(10, 8, 18, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 24px -12px rgba(0, 0, 0, 0.85);
+}
+
+.segmented-control .ascii-hud-btn {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+
+.segmented-control .ascii-hud-btn.active {
+  background: transparent;
+  border-color: transparent;
+  color: #f6f4fc;
+}
+
+.segment-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.44) 0%, rgba(124, 58, 237, 0.24) 100%);
+  border: 1px solid rgba(216, 180, 254, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.segment-label {
+  position: relative;
+  z-index: 1;
+}

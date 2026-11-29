@@ -3,10 +3,10 @@ import { motion, useReducedMotion } from 'motion/react'
 import { AsciiScramble, EASE_OUT_EXPO, Magnetic, SpotlightSurface } from '../motion/primitives'
 
 const ASCII_MODES = [
-  { id: 'wave', label: 'Wave' },
-  { id: 'orbit', label: 'Orbit' },
+  { id: 'wave', label: 'ASCII' },
+  { id: 'stars', label: 'Stars' },
+  { id: 'folds', label: 'Folds' },
   { id: 'dotted', label: 'Dotted' },
-  { id: 'signal', label: 'Signal' },
 ]
 
 const SNAPSHOT_ITEMS = [
@@ -60,7 +60,10 @@ function ResumeSnapshot() {
     <SpotlightSurface style={{ minWidth: 0, alignSelf: 'center' }}>
       <figure className="system-map resume-snapshot">
         <figcaption className="snapshot-head">
-          <span>At a glance</span>
+          <span className="status-badge">
+            <span className="status-badge-dot" aria-hidden="true" />
+            At a glance
+          </span>
           <a
             className="snapshot-link"
             href="https://www.linkedin.com/in/jesus-bm/"
@@ -166,21 +169,31 @@ export default function HeroSection({
         <ResumeSnapshot />
         <div className="hero-baseline">
           <span>AI systems / AI security / Cybersecurity</span>
-          <div className="ascii-hud" role="group" aria-label="ASCII shader backdrop controls">
+          <div className="ascii-hud segmented-control" role="group" aria-label="Background atmosphere controls">
             <span className="ascii-hud-tag" aria-hidden="true">
-              ASCII://
+              BG://
             </span>
-            {ASCII_MODES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={asciiMode === item.id ? 'ascii-hud-btn active' : 'ascii-hud-btn'}
-                aria-pressed={asciiMode === item.id}
-                onClick={() => setAsciiMode(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
+            {ASCII_MODES.map((item) => {
+              const selected = asciiMode === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={selected ? 'ascii-hud-btn active' : 'ascii-hud-btn'}
+                  aria-pressed={selected}
+                  onClick={() => setAsciiMode(item.id)}
+                >
+                  {selected && !reduced ? (
+                    <motion.span
+                      className="segment-pill"
+                      layoutId="bg-segment-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    />
+                  ) : null}
+                  <span className="segment-label">{item.label}</span>
+                </button>
+              )
+            })}
             <button
               type="button"
               className="ascii-hud-btn ascii-hud-pause"

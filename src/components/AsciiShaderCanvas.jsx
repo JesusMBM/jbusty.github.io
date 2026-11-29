@@ -118,6 +118,21 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     const cellH = 18
     const atlas = buildGlyphAtlas(cellW, cellH)
 
+    // Pre-generate 3-depth starfield + occasional shooting star (inspired by designs.here)
+    const stars = Array.from({ length: 84 }, (_, idx) => {
+      const seed1 = Math.sin(idx * 127.1 + 311.7) * 43758.5453
+      const seed2 = Math.sin(idx * 269.5 + 183.3) * 43758.5453
+      const depth = idx % 3 // 0 = far, 1 = mid, 2 = near
+      return {
+        x: seed1 - Math.floor(seed1),
+        y: seed2 - Math.floor(seed2),
+        depth,
+        r: depth === 2 ? 1.55 : depth === 1 ? 1.15 : 0.75,
+        speed: depth === 2 ? 0.011 : depth === 1 ? 0.006 : 0.003,
+        twinkle: (idx * 1.7) % 6.283,
+      }
+    })
+
     let rafId = 0
     let width = 960
     let height = 540
@@ -155,6 +170,70 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
       pointer.y += (pointer.ty - pointer.y) * 0.08
 
       const activeMode = modeRef.current
+
+      if (activeMode === 'stars') {
+        // 3-depth drifting starfield + occasional shooting star
+        for (let i = 0; i < stars.length; i += 1) {
+          const s = stars[i]
+          const sx = ((s.x + t * s.speed) % 1) * width
+          const sy = s.y * height
+          const alpha = 0.28 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.6 + s.twinkle))
+          ctx.fillStyle =
+            s.depth === 2
+              ? `rgba(216, 180, 254, ${alpha.toFixed(2)})`
+              : `rgba(244, 241, 251, ${(alpha * 0.8).toFixed(2)})`
+          ctx.beginPath()
+          ctx.arc(sx, sy, s.r, 0, 6.2831853)
+          ctx.fill()
+        }
+        // Subtle periodic shooting star every ~7s
+        const cycle = t % 7
+        if (cycle < 1.1) {
+          const p = cycle / 1.1
+          const x0 = width * (0.18 + p * 0.46)
+          const y0 = height * (0.12 + p * 0.24)
+          const grad = ctx.createLinearGradient(x0, y0, x0 - 68, y0 - 34)
+          grad.addColorStop(0, `rgba(248, 245, 255, ${(1 - p).toFixed(2)})`)
+          grad.addColorStop(1, 'rgba(167, 139, 250, 0)')
+          ctx.strokeStyle = grad
+          ctx.lineWidth = 1.4
+          ctx.beginPath()
+          ctx.moveTo(x0, y0)
+          ctx.lineTo(x0 - 68, y0 - 34)
+          ctx.stroke()
+        }
+        return
+      }
+
+      if (activeMode === 'folds') {
+        // Smooth dark silk cloth folds lit along each edge (designs.here inspired)
+        const ribbons = 6
+        for (let k = 0; k < ribbons; k += 1) {
+          const baseY = height * (0.18 + k * 0.14)
+          ctx.beginPath()
+          ctx.moveTo(0, height)
+          for (let x = 0; x <= width; x += 24) {
+            const nx = x / width
+            const y =
+              baseY +
+              Math.sin(nx * 4.2 + t * 0.42 + k * 1.1) * 28 +
+              Math.cos(nx * 2.1 - t * 0.28 + k * 0.7) * 18
+            ctx.lineTo(x, y)
+          }
+          ctx.lineTo(width, height)
+          ctx.closePath()
+          const fg = ctx.createLinearGradient(0, baseY - 36, 0, baseY + 120)
+          fg.addColorStop(0, k % 2 === 0 ? 'rgba(167, 139, 250, 0.18)' : 'rgba(124, 58, 237, 0.14)')
+          fg.addColorStop(1, 'rgba(8, 6, 15, 0)')
+          ctx.fillStyle = fg
+          ctx.fill()
+          ctx.strokeStyle =
+            k % 2 === 0 ? 'rgba(216, 180, 254, 0.24)' : 'rgba(167, 139, 250, 0.16)'
+          ctx.lineWidth = 1
+          ctx.stroke()
+        }
+        return
+      }
 
       if (activeMode === 'dotted') {
         const buckets = PALETTE.map(() => [])
