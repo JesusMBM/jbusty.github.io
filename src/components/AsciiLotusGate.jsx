@@ -406,11 +406,9 @@ export default function AsciiLotusGate({ open, onEnter }) {
             }
             transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
           >
-            <p className="lotus-eyebrow">
-              <span className="status-dot" aria-hidden="true" />
+            <p className="lotus-tagline">
               <AsciiScramble text="Jesus Bustillos-Molina" />
             </p>
-            <p className="lotus-tagline">AI systems, examined closely.</p>
             <button
               type="button"
               className="lotus-enter-btn"
