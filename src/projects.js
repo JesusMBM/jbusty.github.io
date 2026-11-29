@@ -1,5 +1,14 @@
 export const projects = [
   {
+    number: '09',
+    title: 'The rise of CVEs in correlation to AI (cyber) capabilities',
+    type: 'AI security / threat intelligence',
+    description: 'Quarterly CVE surges vs. frontier AI releases, the ARTEX autonomous pentest framework, how APTs use jailbroken models, and why the defender patch window is collapsing.',
+    tools: ['CVE Surge', 'ARTEX', 'APT Jailbreaks', 'Defender Window'],
+    status: 'Interactive threat dossier',
+    url: `${import.meta.env.BASE_URL}research/jbm-cve-ai-correlation/`,
+  },
+  {
     number: '01',
     title: 'How AI agents work',
     type: 'AI systems research',
@@ -54,24 +63,6 @@ export const projects = [
     url: `${import.meta.env.BASE_URL}research/jbm-satellite-cyber/`,
   },
   {
-    number: '08',
-    title: 'When AI agents become cyber capabilities',
-    type: 'AI security / capability evaluation',
-    description: 'A technical research dossier on autonomous replication, adaptive worms, vulnerability reproduction, exploit capability ladders, benchmark math, and blue-team controls.',
-    tools: ['ARA', 'ExploitBench', 'CyberGym', 'Threat Modeling', 'Benchmark Statistics'],
-    status: 'Technical research dossier',
-    url: `${import.meta.env.BASE_URL}research/jbm-ai-cybersecurity-frontier/`,
-  },
-  {
-    number: '09',
-    title: 'The rise of CVEs in correlation to AI (cyber) capabilities',
-    type: 'AI security / threat intelligence',
-    description: 'Quarterly CVE surges vs. frontier AI releases, the ARTEX autonomous pentest framework, how APTs use jailbroken models, and why the defender patch window is collapsing.',
-    tools: ['CVE Surge', 'ARTEX', 'APT Jailbreaks', 'Defender Window'],
-    status: 'Interactive threat dossier',
-    url: `${import.meta.env.BASE_URL}research/jbm-cve-ai-correlation/`,
-  },
-  {
     number: '07',
     title: 'Can decoys mislead AI attackers?',
     type: 'AI security review',
@@ -79,5 +70,14 @@ export const projects = [
     tools: ['AI Security', 'Cyber Deception', 'LLM Evaluation'],
     status: 'Visual research',
     url: 'https://jesusmbm.github.io/jbusty.github.io/honeyquest/',
+  },
+  {
+    number: '08',
+    title: 'When AI agents become cyber capabilities',
+    type: 'AI security / capability evaluation',
+    description: 'A technical research dossier on autonomous replication, adaptive worms, vulnerability reproduction, exploit capability ladders, benchmark math, and blue-team controls.',
+    tools: ['ARA', 'ExploitBench', 'CyberGym', 'Threat Modeling', 'Benchmark Statistics'],
+    status: 'Technical research dossier',
+    url: `${import.meta.env.BASE_URL}research/jbm-ai-cybersecurity-frontier/`,
   },
 ]
