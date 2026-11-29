@@ -6,6 +6,7 @@ import AsciiShaderCanvas from '../components/AsciiShaderCanvas'
 const ASCII_MODES = [
   { id: 'wave', label: 'Wave' },
   { id: 'orbit', label: 'Orbit' },
+  { id: 'dotted', label: 'Dotted' },
   { id: 'signal', label: 'Signal' },
 ]
 
@@ -468,6 +469,20 @@ export default function HeroSection({ onReplayLotus }) {
               <a className="button ghost" href="#contact">Get in touch</a>
             </Magnetic>
           </motion.div>
+          <motion.dl className="hero-proof" {...rise(reduced, 0.5)} aria-label="Research and credential highlights">
+            <div>
+              <dt>09</dt>
+              <dd>Research dossiers</dd>
+            </div>
+            <div>
+              <dt>36,962</dt>
+              <dd>Q3 2026 CVEs analyzed</dd>
+            </div>
+            <div>
+              <dt>CC · CySA+</dt>
+              <dd>ISC2 &amp; CompTIA</dd>
+            </div>
+          </motion.dl>
         </div>
         <SystemMap />
         <div className="hero-baseline">

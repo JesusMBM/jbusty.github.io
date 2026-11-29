@@ -4,15 +4,15 @@ import { useReducedMotion } from 'motion/react'
 const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
 const RAMP_LEN = RAMP.length - 1
 
-// Obsidian -> Electric Violet -> Iris -> Orchid -> Luminous Lavender
+// Obsidian -> Electric Violet -> Iris -> Orchid -> Cyan Highlight -> Luminous Lavender
 const PALETTE = [
-  'rgba(124, 58, 237, 0.16)',
-  'rgba(124, 58, 237, 0.30)',
-  'rgba(139, 92, 246, 0.44)',
-  'rgba(167, 139, 250, 0.58)',
-  'rgba(192, 132, 252, 0.74)',
-  'rgba(216, 180, 254, 0.88)',
-  'rgba(244, 241, 251, 0.96)',
+  'rgba(124, 58, 237, 0.18)',
+  'rgba(124, 58, 237, 0.32)',
+  'rgba(139, 92, 246, 0.48)',
+  'rgba(167, 139, 250, 0.62)',
+  'rgba(216, 180, 254, 0.78)',
+  'rgba(103, 232, 249, 0.84)',
+  'rgba(248, 245, 255, 0.96)',
 ]
 
 function sampleWave(nx, ny, t, mx, my, hasMouse) {
@@ -167,14 +167,21 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false }) {
 
           if (intensity < 0.11) continue
 
-          const glyphIndex = Math.min(RAMP_LEN, Math.floor(intensity * RAMP_LEN))
-          const ch = RAMP[glyphIndex]
-          if (ch === ' ') continue
-
           const colorIndex = Math.min(
             PALETTE.length - 1,
             Math.floor(intensity * PALETTE.length),
           )
+
+          if (activeMode === 'dotted') {
+            const radius = 0.8 + intensity * (cellW * 0.36)
+            buckets[colorIndex].push(radius, c * cellW + cellW * 0.5, y + cellH * 0.5)
+            continue
+          }
+
+          const glyphIndex = Math.min(RAMP_LEN, Math.floor(intensity * RAMP_LEN))
+          const ch = RAMP[glyphIndex]
+          if (ch === ' ') continue
+
           buckets[colorIndex].push(ch, c * cellW, y)
         }
       }
@@ -183,8 +190,20 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false }) {
         const list = buckets[b]
         if (list.length === 0) continue
         ctx.fillStyle = PALETTE[b]
-        for (let i = 0; i < list.length; i += 3) {
-          ctx.fillText(list[i], list[i + 1], list[i + 2])
+        if (activeMode === 'dotted') {
+          ctx.beginPath()
+          for (let i = 0; i < list.length; i += 3) {
+            const rad = list[i]
+            const cx = list[i + 1]
+            const cy = list[i + 2]
+            ctx.moveTo(cx + rad, cy)
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2)
+          }
+          ctx.fill()
+        } else {
+          for (let i = 0; i < list.length; i += 3) {
+            ctx.fillText(list[i], list[i + 1], list[i + 2])
+          }
         }
       }
     }
