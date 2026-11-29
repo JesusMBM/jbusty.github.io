@@ -254,15 +254,8 @@ p {
   gap: 20px;
   min-height: var(--nav-h);
   padding: 12px clamp(20px, 4vw, 48px);
-  background: var(--surface);
+  background: rgba(11, 8, 22, 0.94);
   border-bottom: 1px solid var(--line);
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  .site-nav {
-    background: var(--surface-glass);
-    backdrop-filter: blur(18px) saturate(140%);
-  }
 }
 
 .site-nav.scrolled {
@@ -930,12 +923,9 @@ p {
   transition: border-color 0.28s ease, transform 0.28s ease;
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  .research-card,
-  .capability-card {
-    background: var(--surface-glass);
-    backdrop-filter: blur(16px);
-  }
+.research-card,
+.capability-card {
+  background: rgba(15, 11, 27, 0.92);
 }
 
 .research-card::before,
@@ -1682,11 +1672,6 @@ main#main {
 /* ==========================================================================
    Full-Viewport ASCII Lotus Home Screen Gate & Warp Transition
    ========================================================================== */
-
-.site-shell {
-  transform-origin: center top;
-  will-change: transform, opacity;
-}
 
 .lotus-gate {
   position: fixed;

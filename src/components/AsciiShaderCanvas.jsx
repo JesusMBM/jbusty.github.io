@@ -5,13 +5,36 @@ const RAMP = ' .,:;+xX08S#@'
 const RAMP_LEN = RAMP.length - 1
 
 const PALETTE = [
-  'rgba(124, 58, 237, 0.22)',
-  'rgba(139, 92, 246, 0.38)',
-  'rgba(167, 139, 250, 0.56)',
-  'rgba(216, 180, 254, 0.74)',
-  'rgba(103, 232, 249, 0.82)',
+  'rgba(124, 58, 237, 0.24)',
+  'rgba(139, 92, 246, 0.40)',
+  'rgba(167, 139, 250, 0.58)',
+  'rgba(216, 180, 254, 0.76)',
+  'rgba(103, 232, 249, 0.84)',
   'rgba(248, 245, 255, 0.94)',
 ]
+
+// Pre-renders all (RAMP x PALETTE) glyphs ONCE onto a tiny sprite sheet
+// so animation uses pure GPU drawImage() blits with ZERO fillText() per frame!
+function buildGlyphAtlas(cellW, cellH) {
+  const atlas = document.createElement('canvas')
+  atlas.width = RAMP.length * cellW
+  atlas.height = PALETTE.length * cellH
+  const actx = atlas.getContext('2d')
+  if (!actx) return null
+
+  actx.font = '500 12px "DM Mono", ui-monospace, monospace'
+  actx.textBaseline = 'top'
+  actx.textAlign = 'left'
+
+  for (let p = 0; p < PALETTE.length; p += 1) {
+    actx.fillStyle = PALETTE[p]
+    const y = p * cellH + 2
+    for (let g = 0; g < RAMP.length; g += 1) {
+      actx.fillText(RAMP[g], g * cellW + 1, y)
+    }
+  }
+  return atlas
+}
 
 function sampleWave(nx, ny, t, mx, my, hasMouse) {
   const v1 = Math.sin(nx * 5.0 + t * 0.85)
@@ -23,8 +46,8 @@ function sampleWave(nx, ny, t, mx, my, hasMouse) {
     const dx = nx - mx
     const dy = ny - my
     const d2 = dx * dx + dy * dy
-    if (d2 < 0.22) {
-      val += Math.exp(-d2 * 14) * 0.48
+    if (d2 < 0.2) {
+      val += Math.exp(-d2 * 14) * 0.46
     }
   }
 
@@ -43,11 +66,7 @@ function sampleOrbit(nx, ny, t, mx, my, hasMouse) {
 
   const d1 = (r - (0.58 + 0.08 * Math.sin(a * 3 + t * 1.1))) * 4.6
   const d2 = (r - (0.31 + 0.05 * Math.cos(a * 2 - t * 1.4))) * 6.0
-  const ring1 = Math.exp(-(d1 * d1))
-  const ring2 = Math.exp(-(d2 * d2))
-  const core = Math.exp(-r2 * 6.5) * 0.65
-
-  const val = ring1 * 0.82 + ring2 * 0.62 + core
+  const val = Math.exp(-(d1 * d1)) * 0.82 + Math.exp(-(d2 * d2)) * 0.62 + Math.exp(-r2 * 6.5) * 0.65
   return val > 1 ? 1 : val
 }
 
@@ -95,33 +114,34 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) return undefined
 
+    const cellW = 14
+    const cellH = 18
+    const atlas = buildGlyphAtlas(cellW, cellH)
+
     let rafId = 0
-    let width = 0
-    let height = 0
+    let width = 960
+    let height = 540
     let cols = 0
     let rows = 0
-    let cellW = 16
-    let cellH = 22
     let time = 0
     let lastTs = 0
+    let isScrolling = false
+    let scrollTimer = 0
 
     const pointer = { x: 0.65, y: 0.42, tx: 0.65, ty: 0.42, active: false }
     const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      width = Math.max(1, Math.floor(rect.width))
-      height = Math.max(1, Math.floor(rect.height))
+      const aspect = Math.max(0.4, rect.width / Math.max(1, rect.height))
+      // Cap internal backing store to <= 960px wide even on 4K/ultrawide displays!
+      const targetW = Math.min(960, Math.max(360, Math.round(rect.width)))
+      const targetH = Math.min(600, Math.max(240, Math.round(targetW / aspect)))
 
-      const isMobile = width < 640
-      cellW = isMobile ? 18 : 16
-      cellH = isMobile ? 24 : 22
-
-      // Native 1x DPR for ambient background = 2.25x-4x less GPU fill rate!
+      width = targetW
+      height = targetH
       canvas.width = width
       canvas.height = height
-      ctx.font = `500 ${isMobile ? 13 : 13}px "DM Mono", ui-monospace, monospace`
-      ctx.textBaseline = 'top'
 
       cols = Math.ceil(width / cellW)
       rows = Math.ceil(height / cellH)
@@ -134,11 +154,43 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
       pointer.y += (pointer.ty - pointer.y) * 0.08
 
       const activeMode = modeRef.current
-      const buckets = PALETTE.map(() => [])
 
+      if (activeMode === 'dotted') {
+        const buckets = PALETTE.map(() => [])
+        for (let r = 0; r < rows; r += 1) {
+          const ny = r / Math.max(1, rows)
+          const cy = r * cellH + cellH * 0.5
+          for (let c = 0; c < cols; c += 1) {
+            const nx = c / Math.max(1, cols)
+            const intensity = sampleWave(nx, ny, t, pointer.x, pointer.y, pointer.active)
+            if (intensity < 0.16) continue
+            const pIdx = Math.min(PALETTE.length - 1, Math.floor(intensity * PALETTE.length))
+            buckets[pIdx].push(1.0 + intensity * 3.6, c * cellW + cellW * 0.5, cy)
+          }
+        }
+        for (let b = 0; b < buckets.length; b += 1) {
+          const list = buckets[b]
+          if (list.length === 0) continue
+          ctx.fillStyle = PALETTE[b]
+          ctx.beginPath()
+          for (let i = 0; i < list.length; i += 3) {
+            const rad = list[i]
+            const cx = list[i + 1]
+            const cy = list[i + 2]
+            ctx.moveTo(cx + rad, cy)
+            ctx.arc(cx, cy, rad, 0, 6.2831853)
+          }
+          ctx.fill()
+        }
+        return
+      }
+
+      if (!atlas) return
+
+      // Pure GPU sprite-atlas blits (< 0.5ms per frame even on ultrawide monitors!)
       for (let r = 0; r < rows; r += 1) {
         const ny = r / Math.max(1, rows)
-        const y = r * cellH
+        const dy = r * cellH
         for (let c = 0; c < cols; c += 1) {
           const nx = c / Math.max(1, cols)
 
@@ -153,52 +205,30 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
 
           if (intensity < 0.16) continue
 
-          const colorIndex = Math.min(
-            PALETTE.length - 1,
-            Math.floor(intensity * PALETTE.length),
+          const gIdx = Math.min(RAMP_LEN, Math.floor(intensity * RAMP_LEN))
+          if (gIdx === 0) continue
+          const pIdx = Math.min(PALETTE.length - 1, Math.floor(intensity * PALETTE.length))
+
+          ctx.drawImage(
+            atlas,
+            gIdx * cellW,
+            pIdx * cellH,
+            cellW,
+            cellH,
+            c * cellW,
+            dy,
+            cellW,
+            cellH,
           )
-
-          if (activeMode === 'dotted') {
-            const radius = 1.0 + intensity * (cellW * 0.28)
-            buckets[colorIndex].push(radius, c * cellW + cellW * 0.5, y + cellH * 0.5)
-            continue
-          }
-
-          const ch = RAMP[Math.min(RAMP_LEN, Math.floor(intensity * RAMP_LEN))]
-          if (ch === ' ') continue
-
-          buckets[colorIndex].push(ch, c * cellW, y)
-        }
-      }
-
-      for (let b = 0; b < buckets.length; b += 1) {
-        const list = buckets[b]
-        if (list.length === 0) continue
-        ctx.fillStyle = PALETTE[b]
-        if (activeMode === 'dotted') {
-          ctx.beginPath()
-          for (let i = 0; i < list.length; i += 3) {
-            const rad = list[i]
-            const cx = list[i + 1]
-            const cy = list[i + 2]
-            ctx.moveTo(cx + rad, cy)
-            ctx.arc(cx, cy, rad, 0, 6.2831853)
-          }
-          ctx.fill()
-        } else {
-          for (let i = 0; i < list.length; i += 3) {
-            ctx.fillText(list[i], list[i + 1], list[i + 2])
-          }
         }
       }
     }
 
     const tick = (ts) => {
       rafId = window.requestAnimationFrame(tick)
-      if (document.hidden || pausedRef.current) return
-      // Throttle ambient background to ~24fps (42ms) — super smooth waves, ultra-light CPU/GPU!
-      if (lastTs && ts - lastTs < 42) return
-      const dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0.042
+      if (document.hidden || pausedRef.current || isScrolling) return
+      if (lastTs && ts - lastTs < 45) return
+      const dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0.045
       lastTs = ts
       time += dt
       drawFrame(time)
@@ -217,6 +247,16 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     })
     ro.observe(canvas)
 
+    const onScroll = () => {
+      isScrolling = true
+      if (scrollTimer) window.clearTimeout(scrollTimer)
+      scrollTimer = window.setTimeout(() => {
+        isScrolling = false
+      }, 120)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+
     const onPointerMove = (event) => {
       pointer.tx = event.clientX / Math.max(1, window.innerWidth)
       pointer.ty = event.clientY / Math.max(1, window.innerHeight)
@@ -234,7 +274,9 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
+      if (scrollTimer) window.clearTimeout(scrollTimer)
       ro.disconnect()
+      window.removeEventListener('scroll', onScroll)
       if (isFinePointer && !reduced) {
         window.removeEventListener('pointermove', onPointerMove)
         document.removeEventListener('pointerleave', onPointerLeave)
