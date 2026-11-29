@@ -2,42 +2,42 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AsciiScramble, EASE_OUT_EXPO } from '../motion/primitives'
 
-// Bold high-contrast character ramp matching @kail_designs's exact ASCII flower look
 const RAMP = ' .,:;+xX08S#@'
 const RAMP_LEN = RAMP.length - 1
 
 // Paints a sculpted rose/lotus blossom + curved stem + 3 leaves strictly against pure black
-// (no washed-out background halo) so the ASCII silhouette pops with razor contrast.
-function paintKailFlower(ctx, w, h) {
+// so the ASCII silhouette pops with razor contrast on both desktop and portrait mobile screens.
+function paintKailFlower(ctx, w, h, isMobile) {
   ctx.clearRect(0, 0, w, h)
 
   const cx = w * 0.5
-  const cy = h * 0.37
-  const size = Math.min(w * 0.42, h * 0.31)
+  const cy = isMobile ? h * 0.33 : h * 0.37
+  const size = isMobile
+    ? Math.min(w * 0.43, h * 0.24)
+    : Math.min(w * 0.42, h * 0.31)
 
   // 1. Curved botanical stem flowing downward
   ctx.save()
-  const stemGrad = ctx.createLinearGradient(cx, cy + size * 0.45, cx, cy + size * 1.85)
+  const stemGrad = ctx.createLinearGradient(cx, cy + size * 0.45, cx, cy + size * 1.82)
   stemGrad.addColorStop(0, '#a855f7')
   stemGrad.addColorStop(0.5, '#6366f1')
   stemGrad.addColorStop(1, '#22d3ee')
   ctx.strokeStyle = stemGrad
-  ctx.lineWidth = Math.max(9, size * 0.085)
+  ctx.lineWidth = Math.max(8, size * 0.085)
   ctx.lineCap = 'round'
   ctx.beginPath()
   ctx.moveTo(cx, cy + size * 0.48)
   ctx.bezierCurveTo(
     cx + size * 0.16,
-    cy + size * 0.92,
+    cy + size * 0.9,
     cx - size * 0.12,
-    cy + size * 1.38,
+    cy + size * 1.35,
     cx + size * 0.06,
-    cy + size * 1.86,
+    cy + size * 1.82,
   )
   ctx.stroke()
   ctx.restore()
 
-  // Sculpted botanical leaves with cyan/indigo/amber highlights
   const drawLeaf = (ox, oy, angle, len, wid, c1, c2, c3) => {
     ctx.save()
     ctx.translate(ox, oy)
@@ -62,41 +62,37 @@ function paintKailFlower(ctx, w, h) {
     ctx.restore()
   }
 
-  // Left mid leaf (indigo -> electric cyan)
   drawLeaf(
     cx - size * 0.02,
-    cy + size * 1.02,
+    cy + size * 1.0,
     2.62,
-    size * 0.78,
-    size * 0.28,
+    size * 0.76,
+    size * 0.27,
     '#1e1b4b',
     '#4f46e5',
     '#38bdf8',
   )
-  // Right upper leaf (violet -> warm amber glint -> cyan)
   drawLeaf(
     cx + size * 0.05,
-    cy + size * 0.82,
+    cy + size * 0.8,
     0.46,
-    size * 0.72,
-    size * 0.25,
+    size * 0.7,
+    size * 0.24,
     '#312e81',
     '#fb923c',
     '#38bdf8',
   )
-  // Lower left large leaf (vivid cyan-blue edge like reference)
   drawLeaf(
     cx - size * 0.04,
-    cy + size * 1.42,
+    cy + size * 1.38,
     2.45,
-    size * 0.92,
-    size * 0.31,
+    size * 0.88,
+    size * 0.29,
     '#1e1b4b',
     '#0284c7',
     '#67e8f9',
   )
 
-  // Sculpted multi-lobe petals with deep dark creases + blazing bright rims
   const drawPetal = (angle, length, width, cBase, cMid, cTip, rim) => {
     ctx.save()
     ctx.translate(cx, cy)
@@ -130,21 +126,18 @@ function paintKailFlower(ctx, w, h) {
     ctx.closePath()
     ctx.fill()
 
-    // Deep dark crease near base so each petal separates crisply in ASCII!
     const shadow = ctx.createRadialGradient(0, -length * 0.16, 0, 0, -length * 0.16, length * 0.48)
     shadow.addColorStop(0, 'rgba(6, 4, 18, 0.72)')
     shadow.addColorStop(1, 'rgba(6, 4, 18, 0)')
     ctx.fillStyle = shadow
     ctx.fill()
 
-    // Blazing bright edge highlight (turns into crisp @@##SS on petal tips!)
     ctx.strokeStyle = rim
-    ctx.lineWidth = Math.max(2.6, size * 0.028)
+    ctx.lineWidth = Math.max(2.4, size * 0.028)
     ctx.stroke()
     ctx.restore()
   }
 
-  // Outer lush ring (9 petals: deep indigo -> electric violet -> bright cyan/white rims)
   for (let i = 0; i < 9; i += 1) {
     const a = (i / 9) * Math.PI * 2 + 0.14
     const isCyan = i % 3 !== 1
@@ -159,7 +152,6 @@ function paintKailFlower(ctx, w, h) {
     )
   }
 
-  // Mid sculpted ring (7 petals: royal purple -> hot magenta -> luminous orchid/white)
   for (let i = 0; i < 7; i += 1) {
     const a = (i / 7) * Math.PI * 2 + 0.52
     const warmAccent = i === 4
@@ -174,7 +166,6 @@ function paintKailFlower(ctx, w, h) {
     )
   }
 
-  // Inner blooming crown (5 petals: deep magenta -> electric neon pink -> white tips)
   for (let i = 0; i < 5; i += 1) {
     const a = (i / 5) * Math.PI * 2 + 0.25
     drawPetal(
@@ -188,7 +179,6 @@ function paintKailFlower(ctx, w, h) {
     )
   }
 
-  // Electric neon magenta-white flower heart
   const heart = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.32)
   heart.addColorStop(0, '#ffffff')
   heart.addColorStop(0.28, '#f0abfc')
@@ -250,7 +240,6 @@ export default function AsciiLotusGate({ open, onEnter }) {
     const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) return undefined
 
-    // Offscreen painted flower sprite + half-res soft glow sprite (computed ONCE on resize!)
     const flowerCanvas = document.createElement('canvas')
     const flowerCtx = flowerCanvas.getContext('2d', { alpha: true })
     const softCanvas = document.createElement('canvas')
@@ -259,24 +248,34 @@ export default function AsciiLotusGate({ open, onEnter }) {
     let rafId = 0
     let width = 0
     let height = 0
+    let isMobile = false
     let cellW = 14
     let cellH = 18
     let time = 0
     let lastTs = 0
     let cells = []
 
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
+    const pointer = {
+      nx: 0,
+      ny: 0,
+      tnx: 0,
+      tny: 0,
+      px: 0,
+      py: 0,
+      tpx: 0,
+      tpy: 0,
+      active: false,
+    }
     const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
     const rebuildFlower = () => {
       const rect = canvas.getBoundingClientRect()
       width = Math.max(1, Math.floor(rect.width))
       height = Math.max(1, Math.floor(rect.height))
+      isMobile = width < 640
 
-      const isMobile = width < 640
-      // Chunkier, bolder ASCII cells like @kail_designs's viral ASCII flower!
-      cellW = isMobile ? 12 : 14
-      cellH = isMobile ? 16 : 18
+      cellW = isMobile ? 13 : 14
+      cellH = isMobile ? 17 : 18
 
       canvas.width = width
       canvas.height = height
@@ -287,10 +286,8 @@ export default function AsciiLotusGate({ open, onEnter }) {
       flowerCanvas.height = height
       if (!flowerCtx) return
 
-      paintKailFlower(flowerCtx, width, height)
+      paintKailFlower(flowerCtx, width, height, isMobile)
 
-      // Downscale painted flower into tiny soft-glow buffer (1/8th size) so upscaling gives
-      // buttery-smooth holographic bloom strictly inside the flower silhouette at 0ms CPU cost!
       softCanvas.width = Math.max(1, Math.round(width / 10))
       softCanvas.height = Math.max(1, Math.round(height / 10))
       if (softCtx) {
@@ -299,13 +296,12 @@ export default function AsciiLotusGate({ open, onEnter }) {
         softCtx.drawImage(flowerCanvas, 0, 0, softCanvas.width, softCanvas.height)
       }
 
-      // Sample flower pixels at each bold ASCII cell center ONCE
       const img = flowerCtx.getImageData(0, 0, width, height).data
       const nextCells = []
       const cols = Math.ceil(width / cellW)
       const rows = Math.ceil(height / cellH)
       const cx = width * 0.5
-      const cy = height * 0.37
+      const cy = isMobile ? height * 0.33 : height * 0.37
 
       for (let r = 0; r < rows; r += 1) {
         const py = Math.min(height - 1, Math.floor(r * cellH + cellH * 0.5))
@@ -322,7 +318,6 @@ export default function AsciiLotusGate({ open, onEnter }) {
           const intensity = Math.min(1, lum * 0.92 + a * 0.24)
           if (intensity < 0.16) continue
 
-          // Boost bright glyphs toward crisp luminous white/cyan/magenta
           const boost = intensity > 0.72 ? 48 : 22
           const br = Math.min(255, Math.round(R + boost))
           const bg = Math.min(255, Math.round(G + boost))
@@ -346,8 +341,13 @@ export default function AsciiLotusGate({ open, onEnter }) {
     const drawFrame = (t, now) => {
       ctx.clearRect(0, 0, width, height)
 
-      pointer.x += (pointer.tx - pointer.x) * 0.08
-      pointer.y += (pointer.ty - pointer.y) * 0.08
+      // Smooth spring-like cursor tracking on desktop
+      if (isFinePointer && !isMobile) {
+        pointer.nx += (pointer.tnx - pointer.nx) * 0.085
+        pointer.ny += (pointer.tny - pointer.ny) * 0.085
+        pointer.px += (pointer.tpx - pointer.px) * 0.14
+        pointer.py += (pointer.tpy - pointer.py) * 0.14
+      }
 
       let warp = 0
       if (exitingRef.current && !reduced) {
@@ -356,30 +356,62 @@ export default function AsciiLotusGate({ open, onEnter }) {
       }
 
       const breathe = 1 + 0.024 * Math.sin(t * 1.4) + warp * 1.05
-      const tilt = Math.sin(t * 0.75) * 0.02 + pointer.x * 0.032
-      const shiftX = -pointer.x * 18
-      const shiftY = -pointer.y * 12 + Math.sin(t * 1.1) * 4
+      // Desktop: flower magnetically follows & tilts toward mouse; Mobile: gentle botanical sway
+      const shiftX = isFinePointer && !isMobile ? pointer.nx * Math.min(82, width * 0.075) : 0
+      const shiftY =
+        (isFinePointer && !isMobile ? pointer.ny * Math.min(52, height * 0.065) : 0) +
+        Math.sin(t * 1.1) * 4
+      const tilt =
+        Math.sin(t * 0.75) * 0.02 +
+        (isFinePointer && !isMobile ? pointer.nx * 0.11 : 0)
+
+      const pivotY = isMobile ? height * 0.36 : height * 0.42
 
       ctx.save()
-      ctx.translate(width * 0.5 + shiftX, height * 0.42 + shiftY)
+      ctx.translate(width * 0.5 + shiftX, pivotY + shiftY)
       ctx.rotate(tilt)
       ctx.scale(breathe, breathe)
-      ctx.translate(-width * 0.5, -height * 0.42)
+      ctx.translate(-width * 0.5, -pivotY)
 
-      // 1. Soft holographic bloom strictly inside the flower silhouette (GPU bilinear blit!)
+      // 1. Soft holographic bloom strictly inside the flower silhouette
       ctx.imageSmoothingEnabled = true
       ctx.globalAlpha = Math.max(0, 0.88 - warp * 0.45)
       ctx.drawImage(softCanvas, 0, 0, width, height)
 
-      // 2. Bold, crisp ASCII characters rippling organically across the petals & stem!
+      // 2. Bold ASCII characters rippling across the petals (+ interactive cursor brush on desktop!)
       ctx.globalAlpha = Math.max(0, 1 - warp * 0.5)
+      const useCursorBrush = isFinePointer && !isMobile && pointer.active && warp < 0.05
+      const localMouseX = pointer.px - shiftX
+      const localMouseY = pointer.py - shiftY
+      const brushRadius = 115
+      const brushR2 = brushRadius * brushRadius
+
       for (let i = 0; i < cells.length; i += 1) {
         const cell = cells[i]
         const ripple = Math.sin(t * 2.8 - cell.wavePhase)
-        const offset = ripple > 0.65 ? 1 : ripple < -0.78 ? -1 : 0
+        let offset = ripple > 0.65 ? 1 : ripple < -0.78 ? -1 : 0
+        let drawX = cell.x
+        let drawY = cell.y
+        let fill = cell.color
+
+        if (useCursorBrush) {
+          const dx = cell.x - localMouseX
+          const dy = cell.y - localMouseY
+          const d2 = dx * dx + dy * dy
+          if (d2 < brushR2 && d2 > 1) {
+            const dist = Math.sqrt(d2)
+            const pull = 1 - dist / brushRadius
+            const push = pull * pull * 14
+            drawX += (dx / dist) * push
+            drawY += (dy / dist) * push
+            offset += pull > 0.45 ? 2 : 1
+            if (pull > 0.5) fill = 'rgba(248, 245, 255, 0.98)'
+          }
+        }
+
         const gIdx = Math.max(1, Math.min(RAMP_LEN, cell.baseIdx + offset))
-        ctx.fillStyle = cell.color
-        ctx.fillText(RAMP[gIdx], cell.x, cell.y)
+        ctx.fillStyle = fill
+        ctx.fillText(RAMP[gIdx], drawX, drawY)
       }
 
       ctx.restore()
@@ -388,7 +420,8 @@ export default function AsciiLotusGate({ open, onEnter }) {
     const tick = (ts) => {
       rafId = window.requestAnimationFrame(tick)
       if (document.hidden) return
-      if (lastTs && ts - lastTs < 30) return
+      const minDelta = isMobile ? 42 : 28 // ~24fps on mobile, ~36fps on desktop
+      if (lastTs && ts - lastTs < minDelta) return
       const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.03
       lastTs = ts
       time += dt
@@ -409,12 +442,22 @@ export default function AsciiLotusGate({ open, onEnter }) {
     ro.observe(canvas)
 
     const onPointerMove = (event) => {
-      pointer.tx = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2
-      pointer.ty = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2
+      pointer.tnx = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2
+      pointer.tny = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2
+      pointer.tpx = event.clientX
+      pointer.tpy = event.clientY
+      pointer.active = true
+    }
+
+    const onPointerLeave = () => {
+      pointer.tnx = 0
+      pointer.tny = 0
+      pointer.active = false
     }
 
     if (isFinePointer && !reduced) {
       window.addEventListener('pointermove', onPointerMove, { passive: true })
+      document.addEventListener('pointerleave', onPointerLeave)
     }
 
     return () => {
@@ -422,6 +465,7 @@ export default function AsciiLotusGate({ open, onEnter }) {
       ro.disconnect()
       if (isFinePointer && !reduced) {
         window.removeEventListener('pointermove', onPointerMove)
+        document.removeEventListener('pointerleave', onPointerLeave)
       }
     }
   }, [open, reduced])
@@ -478,7 +522,7 @@ export default function AsciiLotusGate({ open, onEnter }) {
               </span>
               <span className="lotus-enter-arrow" aria-hidden="true">→</span>
             </button>
-            <p className="lotus-hint">Click the flower or press Enter</p>
+            <p className="lotus-hint">Tap or click the flower to enter</p>
           </motion.div>
 
           <div className="lotus-chrome lotus-chrome-bottom">

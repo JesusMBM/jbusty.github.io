@@ -134,8 +134,9 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
       const aspect = Math.max(0.4, rect.width / Math.max(1, rect.height))
-      // Cap internal backing store to <= 960px wide even on 4K/ultrawide displays!
-      const targetW = Math.min(960, Math.max(360, Math.round(rect.width)))
+      const mobileCap = rect.width < 640 ? 480 : 960
+      // Cap internal backing store to <= 480px on mobile, <= 960px on desktop
+      const targetW = Math.min(mobileCap, Math.max(320, Math.round(rect.width)))
       const targetH = Math.min(600, Math.max(240, Math.round(targetW / aspect)))
 
       width = targetW
@@ -227,7 +228,8 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     const tick = (ts) => {
       rafId = window.requestAnimationFrame(tick)
       if (document.hidden || pausedRef.current || isScrolling) return
-      if (lastTs && ts - lastTs < 45) return
+      const minDelta = width <= 480 ? 60 : 45
+      if (lastTs && ts - lastTs < minDelta) return
       const dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0.045
       lastTs = ts
       time += dt
