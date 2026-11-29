@@ -1,85 +1,77 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'motion/react'
 
-const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
+const RAMP = ' .,:;+xX08S#@'
 const RAMP_LEN = RAMP.length - 1
 
-// Obsidian -> Electric Violet -> Iris -> Orchid -> Cyan Highlight -> Luminous Lavender
 const PALETTE = [
-  'rgba(124, 58, 237, 0.18)',
-  'rgba(124, 58, 237, 0.32)',
-  'rgba(139, 92, 246, 0.48)',
-  'rgba(167, 139, 250, 0.62)',
-  'rgba(216, 180, 254, 0.78)',
-  'rgba(103, 232, 249, 0.84)',
-  'rgba(248, 245, 255, 0.96)',
+  'rgba(124, 58, 237, 0.22)',
+  'rgba(139, 92, 246, 0.38)',
+  'rgba(167, 139, 250, 0.56)',
+  'rgba(216, 180, 254, 0.74)',
+  'rgba(103, 232, 249, 0.82)',
+  'rgba(248, 245, 255, 0.94)',
 ]
 
 function sampleWave(nx, ny, t, mx, my, hasMouse) {
-  const dx = nx - mx
-  const dy = ny - my
-  const dist = Math.hypot(dx, dy)
-
-  const v1 = Math.sin(nx * 5.2 + t * 0.95)
-  const v2 = Math.cos(ny * 4.4 - t * 0.72)
-  const v3 = Math.sin((nx * 3.1 + ny * 2.8) + t * 0.55)
-  const swirl = Math.sin(Math.hypot(nx - 0.12, ny + 0.04) * 7.2 - t * 1.45)
-
-  let val = (v1 * 0.28 + v2 * 0.26 + v3 * 0.22 + swirl * 0.34 + 1.1) * 0.45
+  const v1 = Math.sin(nx * 5.0 + t * 0.85)
+  const v2 = Math.cos(ny * 4.2 - t * 0.65)
+  const v3 = Math.sin(nx * 2.8 + ny * 2.6 + t * 0.5)
+  let val = (v1 * 0.34 + v2 * 0.32 + v3 * 0.34 + 1.0) * 0.44
 
   if (hasMouse) {
-    const ripple = Math.exp(-dist * 3.4) * (0.48 + 0.16 * Math.sin(dist * 18 - t * 4.2))
-    val += ripple
+    const dx = nx - mx
+    const dy = ny - my
+    const d2 = dx * dx + dy * dy
+    if (d2 < 0.22) {
+      val += Math.exp(-d2 * 14) * 0.48
+    }
   }
 
-  return Math.max(0, Math.min(1, val))
+  return val < 0 ? 0 : val > 1 ? 1 : val
 }
 
 function sampleOrbit(nx, ny, t, mx, my, hasMouse) {
-  // Parametric luminous 3D torus + orbital ring interference field
-  const cx = hasMouse ? (mx - 0.5) * 0.22 : 0
-  const cy = hasMouse ? (my - 0.5) * 0.16 : 0
-  const x = (nx - 0.5 - cx) * 2.15
+  const cx = hasMouse ? (mx - 0.5) * 0.2 : 0
+  const cy = hasMouse ? (my - 0.5) * 0.14 : 0
+  const x = (nx - 0.5 - cx) * 2.1
   const y = (ny - 0.5 - cy) * 1.35
 
-  const r = Math.hypot(x, y)
+  const r2 = x * x + y * y
+  const r = Math.sqrt(r2)
   const a = Math.atan2(y, x)
 
-  const ring1 = Math.exp(-Math.pow((r - (0.58 + 0.08 * Math.sin(a * 3 + t * 1.2))) * 4.6, 2))
-  const ring2 = Math.exp(-Math.pow((r - (0.31 + 0.05 * Math.cos(a * 2 - t * 1.6))) * 6.0, 2))
-  const spiral = 0.5 + 0.5 * Math.sin(a * 4 - r * 9.5 + t * 2.1)
-  const core = Math.exp(-r * r * 6.5) * (0.55 + 0.45 * Math.sin(t * 2.0 + r * 8))
+  const d1 = (r - (0.58 + 0.08 * Math.sin(a * 3 + t * 1.1))) * 4.6
+  const d2 = (r - (0.31 + 0.05 * Math.cos(a * 2 - t * 1.4))) * 6.0
+  const ring1 = Math.exp(-(d1 * d1))
+  const ring2 = Math.exp(-(d2 * d2))
+  const core = Math.exp(-r2 * 6.5) * 0.65
 
-  let val = ring1 * (0.55 + 0.45 * spiral) + ring2 * 0.62 + core * 0.68
-  val += 0.14 * Math.sin(x * 6 + t) * Math.cos(y * 6 - t * 0.8)
-
-  return Math.max(0, Math.min(1, val))
+  const val = ring1 * 0.82 + ring2 * 0.62 + core
+  return val > 1 ? 1 : val
 }
 
 function sampleSignal(col, row, cols, rows, t, mx, my, hasMouse) {
-  // Vertical cyber-telemetry streams + harmonic scanline
   const seed = Math.sin(col * 12.9898) * 43758.5453
-  const speed = 1.6 + (seed - Math.floor(seed)) * 3.4
-  const offset = (seed * 7.13) % rows
-  const head = (t * speed * 4.2 + offset) % (rows + 14)
+  const frac = seed - Math.floor(seed)
+  const speed = 1.5 + frac * 3.0
+  const head = (t * speed * 3.6 + frac * rows) % (rows + 12)
   const trail = head - row
 
   let val = 0
-  if (trail >= 0 && trail < 14) {
-    val = Math.pow(1 - trail / 14, 1.85) * 0.92
+  if (trail >= 0 && trail < 12) {
+    const u = 1 - trail / 12
+    val = u * u * 0.92
   }
-
-  const nx = col / Math.max(1, cols)
-  const ny = row / Math.max(1, rows)
-  const scan = Math.exp(-Math.pow((ny - ((t * 0.18) % 1.2 - 0.1)) * 12, 2)) * 0.28
-  val += scan
 
   if (hasMouse) {
-    const d = Math.hypot(nx - mx, ny - my)
-    val += Math.exp(-d * 4.2) * 0.45
+    const dx = col / Math.max(1, cols) - mx
+    const dy = row / Math.max(1, rows) - my
+    const d2 = dx * dx + dy * dy
+    if (d2 < 0.12) val += Math.exp(-d2 * 18) * 0.42
   }
 
-  return Math.max(0, Math.min(1, val))
+  return val > 1 ? 1 : val
 }
 
 export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullPage = false }) {
@@ -104,14 +96,12 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     if (!ctx) return undefined
 
     let rafId = 0
-    let isVisible = true
     let width = 0
     let height = 0
     let cols = 0
     let rows = 0
-    let cellW = 11
-    let cellH = 16
-    let fontSize = 12
+    let cellW = 16
+    let cellH = 22
     let time = 0
     let lastTs = 0
 
@@ -124,16 +114,13 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
       height = Math.max(1, Math.floor(rect.height))
 
       const isMobile = width < 640
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5)
+      cellW = isMobile ? 18 : 16
+      cellH = isMobile ? 24 : 22
 
-      cellW = isMobile ? 13 : 11
-      cellH = isMobile ? 19 : 16
-      fontSize = isMobile ? 13 : 12
-
-      canvas.width = Math.floor(width * dpr)
-      canvas.height = Math.floor(height * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.font = `500 ${fontSize}px "DM Mono", ui-monospace, monospace`
+      // Native 1x DPR for ambient background = 2.25x-4x less GPU fill rate!
+      canvas.width = width
+      canvas.height = height
+      ctx.font = `500 ${isMobile ? 13 : 13}px "DM Mono", ui-monospace, monospace`
       ctx.textBaseline = 'top'
 
       cols = Math.ceil(width / cellW)
@@ -143,7 +130,6 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     const drawFrame = (t) => {
       ctx.clearRect(0, 0, width, height)
 
-      // Smooth pointer easing
       pointer.x += (pointer.tx - pointer.x) * 0.08
       pointer.y += (pointer.ty - pointer.y) * 0.08
 
@@ -165,7 +151,7 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
             intensity = sampleWave(nx, ny, t, pointer.x, pointer.y, pointer.active)
           }
 
-          if (intensity < 0.11) continue
+          if (intensity < 0.16) continue
 
           const colorIndex = Math.min(
             PALETTE.length - 1,
@@ -173,13 +159,12 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
           )
 
           if (activeMode === 'dotted') {
-            const radius = 0.8 + intensity * (cellW * 0.36)
+            const radius = 1.0 + intensity * (cellW * 0.28)
             buckets[colorIndex].push(radius, c * cellW + cellW * 0.5, y + cellH * 0.5)
             continue
           }
 
-          const glyphIndex = Math.min(RAMP_LEN, Math.floor(intensity * RAMP_LEN))
-          const ch = RAMP[glyphIndex]
+          const ch = RAMP[Math.min(RAMP_LEN, Math.floor(intensity * RAMP_LEN))]
           if (ch === ' ') continue
 
           buckets[colorIndex].push(ch, c * cellW, y)
@@ -197,7 +182,7 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
             const cx = list[i + 1]
             const cy = list[i + 2]
             ctx.moveTo(cx + rad, cy)
-            ctx.arc(cx, cy, rad, 0, Math.PI * 2)
+            ctx.arc(cx, cy, rad, 0, 6.2831853)
           }
           ctx.fill()
         } else {
@@ -209,41 +194,21 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     }
 
     const tick = (ts) => {
-      rafId = 0
-      if (!isVisible) return
-
-      if (!lastTs) lastTs = ts
-      const dt = Math.min(0.05, (ts - lastTs) / 1000)
-      lastTs = ts
-
-      if (!pausedRef.current && !reduced) {
-        time += dt
-      }
-
-      drawFrame(time)
-
-      if (!reduced) {
-        rafId = window.requestAnimationFrame(tick)
-      }
-    }
-
-    const start = () => {
-      if (rafId) return
-      lastTs = 0
       rafId = window.requestAnimationFrame(tick)
-    }
-
-    const stop = () => {
-      if (!rafId) return
-      window.cancelAnimationFrame(rafId)
-      rafId = 0
+      if (document.hidden || pausedRef.current) return
+      // Throttle ambient background to ~24fps (42ms) — super smooth waves, ultra-light CPU/GPU!
+      if (lastTs && ts - lastTs < 42) return
+      const dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0.042
+      lastTs = ts
+      time += dt
+      drawFrame(time)
     }
 
     resize()
     drawFrame(1.4)
 
     if (!reduced) {
-      start()
+      rafId = window.requestAnimationFrame(tick)
     }
 
     const ro = new ResizeObserver(() => {
@@ -252,30 +217,10 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     })
     ro.observe(canvas)
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true
-        if (isVisible && !reduced) start()
-        else stop()
-      },
-      { threshold: 0.02 },
-    )
-    io.observe(canvas)
-
     const onPointerMove = (event) => {
-      const rect = canvas.getBoundingClientRect()
-      if (
-        event.clientX >= rect.left &&
-        event.clientX <= rect.right &&
-        event.clientY >= rect.top &&
-        event.clientY <= rect.bottom
-      ) {
-        pointer.tx = (event.clientX - rect.left) / Math.max(1, rect.width)
-        pointer.ty = (event.clientY - rect.top) / Math.max(1, rect.height)
-        pointer.active = true
-      } else {
-        pointer.active = false
-      }
+      pointer.tx = event.clientX / Math.max(1, window.innerWidth)
+      pointer.ty = event.clientY / Math.max(1, window.innerHeight)
+      pointer.active = true
     }
 
     const onPointerLeave = () => {
@@ -288,9 +233,8 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullP
     }
 
     return () => {
-      stop()
+      if (rafId) window.cancelAnimationFrame(rafId)
       ro.disconnect()
-      io.disconnect()
       if (isFinePointer && !reduced) {
         window.removeEventListener('pointermove', onPointerMove)
         document.removeEventListener('pointerleave', onPointerLeave)
