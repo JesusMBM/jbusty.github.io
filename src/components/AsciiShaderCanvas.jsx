@@ -82,7 +82,7 @@ function sampleSignal(col, row, cols, rows, t, mx, my, hasMouse) {
   return Math.max(0, Math.min(1, val))
 }
 
-export default function AsciiShaderCanvas({ mode = 'wave', paused = false }) {
+export default function AsciiShaderCanvas({ mode = 'wave', paused = false, fullPage = false }) {
   const canvasRef = useRef(null)
   const reduced = useReducedMotion() === true
   const modeRef = useRef(mode)
@@ -299,7 +299,8 @@ export default function AsciiShaderCanvas({ mode = 'wave', paused = false }) {
   }, [reduced])
 
   return (
-    <div className="ascii-stage-bg" aria-hidden="true">
+    <div className={fullPage ? 'ascii-stage-bg ascii-fullpage-bg' : 'ascii-stage-bg'} aria-hidden="true">
+      <div className="ascii-aurora" />
       <canvas ref={canvasRef} className="ascii-canvas" />
       <div className="ascii-vignette" />
     </div>

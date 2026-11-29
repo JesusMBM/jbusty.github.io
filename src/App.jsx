@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { AmbientBackdrop, EASE_OUT_EXPO, ScrollProgress } from './motion/primitives'
 import AsciiLotusGate from './components/AsciiLotusGate'
+import AsciiShaderCanvas from './components/AsciiShaderCanvas'
 import HeaderNav from './sections/HeaderNav'
 import HeroSection from './sections/HeroSection'
 import ResearchSection from './sections/ResearchSection'
@@ -14,7 +15,14 @@ function shouldStartWithGate() {
   return !hash || hash === '#top'
 }
 
-function PortfolioShell({ gateOpen, onReplayLotus }) {
+function PortfolioShell({
+  gateOpen,
+  asciiMode,
+  setAsciiMode,
+  asciiPaused,
+  setAsciiPaused,
+  onReplayLotus,
+}) {
   const reduced = useReducedMotion() === true
 
   return (
@@ -29,10 +37,21 @@ function PortfolioShell({ gateOpen, onReplayLotus }) {
       transition={{ duration: reduced ? 0.2 : 0.85, ease: EASE_OUT_EXPO }}
     >
       <AmbientBackdrop />
+      <AsciiShaderCanvas
+        mode={asciiMode}
+        paused={asciiPaused || gateOpen}
+        fullPage
+      />
       <ScrollProgress />
       <HeaderNav />
       <main id="main">
-        <HeroSection onReplayLotus={onReplayLotus} />
+        <HeroSection
+          asciiMode={asciiMode}
+          setAsciiMode={setAsciiMode}
+          asciiPaused={asciiPaused}
+          setAsciiPaused={setAsciiPaused}
+          onReplayLotus={onReplayLotus}
+        />
         <ResearchSection />
         <AboutSection />
         <ContactFooter />
@@ -43,11 +62,20 @@ function PortfolioShell({ gateOpen, onReplayLotus }) {
 
 export default function App() {
   const [gateOpen, setGateOpen] = useState(shouldStartWithGate)
+  const [asciiMode, setAsciiMode] = useState('wave')
+  const [asciiPaused, setAsciiPaused] = useState(false)
 
   return (
     <MotionConfig reducedMotion="user">
       <AsciiLotusGate open={gateOpen} onEnter={() => setGateOpen(false)} />
-      <PortfolioShell gateOpen={gateOpen} onReplayLotus={() => setGateOpen(true)} />
+      <PortfolioShell
+        gateOpen={gateOpen}
+        asciiMode={asciiMode}
+        setAsciiMode={setAsciiMode}
+        asciiPaused={asciiPaused}
+        setAsciiPaused={setAsciiPaused}
+        onReplayLotus={() => setGateOpen(true)}
+      />
     </MotionConfig>
   )
 }

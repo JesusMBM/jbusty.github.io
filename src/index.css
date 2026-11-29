@@ -1493,20 +1493,70 @@ p {
   overflow: hidden;
 }
 
+.ascii-fullpage-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.ascii-aurora {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 48% 42% at 18% 20%, rgba(124, 58, 237, 0.34) 0%, transparent 64%),
+    radial-gradient(ellipse 42% 38% at 84% 26%, rgba(232, 121, 249, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 46% 42% at 74% 82%, rgba(56, 189, 248, 0.18) 0%, transparent 64%),
+    radial-gradient(ellipse 40% 34% at 22% 78%, rgba(167, 139, 250, 0.22) 0%, transparent 60%);
+  filter: blur(42px);
+  animation: auroraDrift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(-2%, -1.5%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(2.5%, 2%, 0) scale(1.06);
+  }
+}
+
 .ascii-canvas {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
-  opacity: 0.56;
-  filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.24));
+  opacity: 0.64;
+  filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.28));
 }
 
 .ascii-vignette {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background:
-    radial-gradient(ellipse 56% 52% at 24% 46%, rgba(8, 6, 15, 0.84) 0%, rgba(8, 6, 15, 0.42) 62%, rgba(8, 6, 15, 0.14) 100%),
-    linear-gradient(180deg, rgba(8, 6, 15, 0.55) 0%, rgba(8, 6, 15, 0.08) 22%, rgba(8, 6, 15, 0.16) 76%, var(--bg) 100%);
+    radial-gradient(ellipse 68% 60% at 26% 36%, rgba(8, 6, 15, 0.56) 0%, rgba(8, 6, 15, 0.24) 64%, rgba(8, 6, 15, 0.42) 100%),
+    linear-gradient(180deg, rgba(8, 6, 15, 0.34) 0%, rgba(8, 6, 15, 0.12) 40%, rgba(8, 6, 15, 0.38) 100%);
+}
+
+main#main {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-title > span {
+  background: linear-gradient(105deg, #f4f1fb 0%, #d8b4fe 44%, #a78bfa 74%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 28px rgba(167, 139, 250, 0.28));
+}
+
+.research-card {
+  background: rgba(17, 13, 30, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .hero-stage .hero-content {
@@ -1887,7 +1937,8 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lotus-shock-ring.active {
+  .lotus-shock-ring.active,
+  .ascii-aurora {
     animation: none;
   }
 }
@@ -1935,6 +1986,9 @@ p {
 @media (min-width: 769px) {
   .site-nav {
     transition:
+      top 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      max-width 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+      min-height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
       margin 0.38s cubic-bezier(0.16, 1, 0.3, 1),
       padding 0.38s cubic-bezier(0.16, 1, 0.3, 1),
       border-radius 0.38s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1944,16 +1998,18 @@ p {
   }
 
   .site-nav.scrolled {
-    max-width: 960px;
-    margin: 12px auto 0;
-    padding: 10px 18px 10px 22px;
-    border: 1px solid rgba(192, 132, 252, 0.24);
+    top: 12px;
+    max-width: 820px;
+    min-height: 56px;
+    margin: 0 auto;
+    padding: 6px 10px 6px 20px;
+    border: 1px solid rgba(192, 132, 252, 0.28);
     border-radius: 999px;
-    background: rgba(11, 8, 22, 0.78);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(11, 8, 22, 0.82);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
     box-shadow:
-      0 14px 36px -14px rgba(0, 0, 0, 0.85),
+      0 14px 36px -14px rgba(0, 0, 0, 0.88),
       0 0 0 1px rgba(216, 180, 254, 0.08) inset;
   }
 }

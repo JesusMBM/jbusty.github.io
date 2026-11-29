@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AsciiScramble, EASE_OUT_EXPO, Magnetic, SpotlightSurface } from '../motion/primitives'
-import AsciiShaderCanvas from '../components/AsciiShaderCanvas'
 
 const ASCII_MODES = [
   { id: 'wave', label: 'Wave' },
@@ -437,14 +436,17 @@ function SystemMap() {
   )
 }
 
-export default function HeroSection({ onReplayLotus }) {
+export default function HeroSection({
+  asciiMode = 'wave',
+  setAsciiMode,
+  asciiPaused = false,
+  setAsciiPaused,
+  onReplayLotus,
+}) {
   const reduced = useReducedMotion() === true
-  const [asciiMode, setAsciiMode] = useState('wave')
-  const [asciiPaused, setAsciiPaused] = useState(false)
 
   return (
     <div className="hero-stage">
-      <AsciiShaderCanvas mode={asciiMode} paused={asciiPaused} />
       <section className="hero shell" id="top">
         <div className="hero-content">
           <motion.p className="eyebrow" {...rise(reduced, 0)}>
