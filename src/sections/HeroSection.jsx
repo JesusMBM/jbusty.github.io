@@ -1,6 +1,13 @@
 import { Fragment, useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { EASE_OUT_EXPO, Magnetic, SpotlightSurface } from '../motion/primitives'
+import { AsciiScramble, EASE_OUT_EXPO, Magnetic, SpotlightSurface } from '../motion/primitives'
+import AsciiShaderCanvas from '../components/AsciiShaderCanvas'
+
+const ASCII_MODES = [
+  { id: 'wave', label: 'Wave' },
+  { id: 'orbit', label: 'Orbit' },
+  { id: 'signal', label: 'Signal' },
+]
 
 const NODE = [
   { id: 'information', className: 'system-node system-context', name: 'Information' },
@@ -431,38 +438,66 @@ function SystemMap() {
 
 export default function HeroSection() {
   const reduced = useReducedMotion() === true
+  const [asciiMode, setAsciiMode] = useState('wave')
+  const [asciiPaused, setAsciiPaused] = useState(false)
 
   return (
-    <section className="hero shell" id="top">
-      <div className="hero-content">
-        <motion.p className="eyebrow" {...rise(reduced, 0)}>
-          <span className="status-dot" aria-hidden="true" />
-          Jesus Bustillos-Molina
-        </motion.p>
-        <h1 className="hero-title">
-          <TitleLine words={['AI', 'systems,']} reduced={reduced} delay={0.08} />
-          <br />
-          <TitleLine words={['examined', 'closely.']} accent reduced={reduced} delay={0.18} />
-        </h1>
-        <motion.p className="hero-description" {...rise(reduced, 0.32)}>
-          I build and study AI agents: software that uses tools to work through a task. I explain how these systems work, what they cost, and how to make them safer.
-        </motion.p>
-        <motion.div className="hero-actions" {...rise(reduced, 0.42)}>
-          <Magnetic>
-            <a className="button primary" href="#work">
-              Explore research <span aria-hidden="true">↓</span>
-            </a>
-          </Magnetic>
-          <Magnetic>
-            <a className="button ghost" href="#contact">Get in touch</a>
-          </Magnetic>
-        </motion.div>
-      </div>
-      <SystemMap />
-      <div className="hero-baseline">
-        <span>AI systems / AI security / Cybersecurity</span>
-        <span>Wichita, Kansas</span>
-      </div>
-    </section>
+    <div className="hero-stage">
+      <AsciiShaderCanvas mode={asciiMode} paused={asciiPaused} />
+      <section className="hero shell" id="top">
+        <div className="hero-content">
+          <motion.p className="eyebrow" {...rise(reduced, 0)}>
+            <span className="status-dot" aria-hidden="true" />
+            <AsciiScramble text="Jesus Bustillos-Molina" />
+          </motion.p>
+          <h1 className="hero-title">
+            <TitleLine words={['AI', 'systems,']} reduced={reduced} delay={0.08} />
+            <br />
+            <TitleLine words={['examined', 'closely.']} accent reduced={reduced} delay={0.18} />
+          </h1>
+          <motion.p className="hero-description" {...rise(reduced, 0.32)}>
+            I build and study AI agents: software that uses tools to work through a task. I explain how these systems work, what they cost, and how to make them safer.
+          </motion.p>
+          <motion.div className="hero-actions" {...rise(reduced, 0.42)}>
+            <Magnetic>
+              <a className="button primary" href="#work">
+                Explore research <span aria-hidden="true">↓</span>
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a className="button ghost" href="#contact">Get in touch</a>
+            </Magnetic>
+          </motion.div>
+        </div>
+        <SystemMap />
+        <div className="hero-baseline">
+          <span>AI systems / AI security / Cybersecurity</span>
+          <div className="ascii-hud" role="group" aria-label="ASCII shader backdrop controls">
+            <span className="ascii-hud-tag" aria-hidden="true">ASCII://</span>
+            {ASCII_MODES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={asciiMode === item.id ? 'ascii-hud-btn active' : 'ascii-hud-btn'}
+                aria-pressed={asciiMode === item.id}
+                onClick={() => setAsciiMode(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="ascii-hud-btn ascii-hud-pause"
+              aria-pressed={asciiPaused}
+              disabled={reduced}
+              onClick={() => setAsciiPaused((value) => !value)}
+            >
+              {asciiPaused || reduced ? 'Play' : 'Pause'}
+            </button>
+          </div>
+          <span>Wichita, Kansas</span>
+        </div>
+      </section>
+    </div>
   )
 }

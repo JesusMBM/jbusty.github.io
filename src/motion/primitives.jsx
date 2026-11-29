@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { motion, useScroll, useSpring } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 
 export const EASE_OUT_EXPO = [0.16, 1, 0.3, 1]
 
@@ -131,4 +131,45 @@ export function SpotlightSurface({ as = 'div', className, children, ...rest }) {
 
 export function AmbientBackdrop() {
   return <div className="ambient-backdrop" aria-hidden="true" />
+}
+
+const SCRAMBLE_GLYPHS = '/#%*=+:-._<>[]{}'
+
+export function AsciiScramble({ text, className, duration = 520 }) {
+  const reduced = useReducedMotion() === true
+  const [display, setDisplay] = useState(text)
+
+  useEffect(() => {
+    if (reduced) {
+      setDisplay(text)
+      return undefined
+    }
+
+    let frame = 0
+    const totalFrames = Math.max(12, Math.round(duration / 28))
+    const timer = window.setInterval(() => {
+      frame += 1
+      const progress = frame / totalFrames
+      if (progress >= 1) {
+        setDisplay(text)
+        window.clearInterval(timer)
+        return
+      }
+      const locked = Math.floor(progress * text.length)
+      let out = ''
+      for (let i = 0; i < text.length; i += 1) {
+        const ch = text[i]
+        if (ch === ' ' || i < locked) {
+          out += ch
+        } else {
+          out += SCRAMBLE_GLYPHS[(i * 7 + frame * 3) % SCRAMBLE_GLYPHS.length]
+        }
+      }
+      setDisplay(out)
+    }, 28)
+
+    return () => window.clearInterval(timer)
+  }, [text, duration, reduced])
+
+  return <span className={className}>{display}</span>
 }
