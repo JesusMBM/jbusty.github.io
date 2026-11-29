@@ -2,44 +2,159 @@ import { Fragment, useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { EASE_OUT_EXPO, Magnetic, SpotlightSurface } from '../motion/primitives'
 
-const STEPS = [
+const NODE = [
+  { id: 'information', className: 'system-node system-context', name: 'Information' },
+  { id: 'agent', className: 'system-node system-loop', name: 'AI agent' },
+  { id: 'tools', className: 'system-node system-tools', name: 'Tools' },
+  { id: 'checks', className: 'system-node system-evaluation', name: 'Checks' },
+]
+
+const guideUrl = (slug) => `${import.meta.env.BASE_URL}research/${slug}/`
+
+function scenarioSteps(rows) {
+  return rows.map((row, index) => ({ ...NODE[index], ...row }))
+}
+
+const SCENARIOS = [
   {
-    id: 'information',
-    className: 'system-node system-context',
-    name: 'Information',
-    kicker: '01 · You ask',
-    example: 'Find a flight to Denver under $400',
-    detail: 'The agent starts with your goal and only the context you share—nothing more.',
+    id: 'cve',
+    tab: 'CVE & ARTEX',
+    caption: '01 / CVE surge vs. AI',
+    pill: 'Live data: "36,962 CVEs in Q3 2026"',
+    url: guideUrl('jbm-cve-ai-correlation'),
+    steps: scenarioSteps([
+      {
+        kicker: '01 · Surge',
+        example: 'CVEs jumped +215% YoY to 36,962 in Q3 2026',
+        detail:
+          'AI-driven vulnerability discovery & requests pushed 2026 YTD past 72,800 CVEs in three quarters.',
+      },
+      {
+        kicker: '02 · ARTEX',
+        example: 'Autonomous pentest agents reach access in <3 hrs',
+        detail:
+          'Frameworks like ARTEX turn plain-English goals into automated web, API, and network attacks.',
+      },
+      {
+        kicker: '03 · Jailbreaks',
+        example: 'APTs bypass guardrails with personas & open models',
+        detail:
+          'Google GTIG, Microsoft, and OpenAI track actors reframing prompts or using weakly guarded models.',
+      },
+      {
+        kicker: '04 · Patch gap',
+        example: '−7 day exploit speed vs. 43-day enterprise patch',
+        detail:
+          'Mandiant reports exploitation often begins a week before a patch even exists—closing the window takes layered defense.',
+      },
+    ]),
   },
   {
-    id: 'agent',
-    className: 'system-node system-loop',
-    name: 'AI agent',
-    kicker: '02 · It plans',
-    example: 'Search flights → compare prices → pick best',
-    detail: 'Instead of guessing one answer, the AI breaks your goal into small steps and checks each result.',
+    id: 'agents',
+    tab: 'AI Agents',
+    caption: '02 / How an AI agent works',
+    pill: 'Example: "Find a flight under $400"',
+    url: guideUrl('jbm-agent-architecture'),
+    steps: scenarioSteps([
+      {
+        kicker: '01 · You ask',
+        example: 'Find a flight to Denver under $400',
+        detail: 'The agent starts with your goal and only the context you share—nothing more.',
+      },
+      {
+        kicker: '02 · It plans',
+        example: 'Search flights → compare prices → pick best',
+        detail:
+          'Instead of guessing one answer, the AI breaks your goal into small steps and checks each result.',
+      },
+      {
+        kicker: '03 · It uses tools',
+        example: 'Checks airline prices (cannot buy without you)',
+        detail:
+          'Software guardrails decide which tools it can touch—like reading prices without access to your credit card.',
+      },
+      {
+        kicker: '04 · Safety check',
+        example: '$340 found ✓ · Asks you before booking ✓',
+        detail: 'Before any real-world action happens, automated checks or a human approve the result.',
+      },
+    ]),
   },
   {
-    id: 'tools',
-    className: 'system-node system-tools',
-    name: 'Tools',
-    kicker: '03 · It uses tools',
-    example: 'Checks airline prices (cannot buy without you)',
-    detail: 'Software guardrails decide which tools it can touch—like reading prices without access to your credit card.',
+    id: 'sandbox',
+    tab: 'Sandbox',
+    caption: '03 / Security boundaries',
+    pill: 'Example: "AI coding inside a locked box"',
+    url: guideUrl('jbm-agent-sandbox-review'),
+    steps: scenarioSteps([
+      {
+        kicker: '01 · Scoped task',
+        example: 'Fix a bug inside one project folder',
+        detail:
+          'The agent only receives the files needed for the task, not your whole laptop or company network.',
+      },
+      {
+        kicker: '02 · Attempts action',
+        example: 'Tries to run tests and fetch a remote URL',
+        detail: 'Even well-meaning agents can attempt risky commands when improvising a fix.',
+      },
+      {
+        kicker: '03 · Sandbox wall',
+        example: 'Local tests allowed ✓ · External upload blocked ✕',
+        detail:
+          'Hard technical isolation—not polite prompt rules—stops unauthorized network or file access.',
+      },
+      {
+        kicker: '04 · Audit log',
+        example: 'Every tool call recorded & reviewed ✓',
+        detail:
+          'Immutable logs let defenders verify what happened instead of trusting the model\'s summary.',
+      },
+    ]),
   },
   {
-    id: 'checks',
-    className: 'system-node system-evaluation',
-    name: 'Checks',
-    kicker: '04 · Safety check',
-    example: '$340 found ✓ · Asks you before booking ✓',
-    detail: 'Before any real-world action happens, automated checks or a human approve the result.',
+    id: 'satellites',
+    tab: 'Satellites',
+    caption: '04 / Space systems security',
+    pill: 'Example: "Signal from phone to orbit"',
+    url: guideUrl('jbm-satellite-cyber'),
+    steps: scenarioSteps([
+      {
+        kicker: '01 · User link',
+        example: 'Your device sends an encrypted request',
+        detail:
+          'Security starts before the signal leaves the ground—weak terminals are an easy entry point.',
+      },
+      {
+        kicker: '02 · Ground station',
+        example: 'Ground antennas verify identity & route commands',
+        detail: 'Ground stations are high-value targets where attackers try to hijack control links.',
+      },
+      {
+        kicker: '03 · Orbit relay',
+        example: 'Satellite checks signatures before acting',
+        detail:
+          'Signed, encrypted radio links prevent spoofing or jamming from redirecting orbital hardware.',
+      },
+      {
+        kicker: '04 · Telemetry',
+        example: 'Continuous health & anomaly checks ✓',
+        detail:
+          'Operators monitor telemetry continuously because you can\'t walk up and reboot a satellite in orbit.',
+      },
+    ]),
   },
 ]
 
-const BOUNDARY = STEPS.slice(0, 3)
-const CHECKS = STEPS[3]
 const STEP_MS = 2400
+const LAST_STEP = NODE.length - 1
+
+const fade = (reduced) => ({
+  initial: reduced ? false : { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: reduced ? undefined : { opacity: 0, y: -8 },
+  transition: { duration: 0.35, ease: EASE_OUT_EXPO },
+})
 
 const rise = (reduced, delay) => ({
   initial: reduced ? false : { opacity: 0, y: 22 },
@@ -124,7 +239,7 @@ function FlowConnector({ playing, active }) {
   )
 }
 
-function StepButton({ step, active, reduced, onSelect }) {
+function StepButton({ step, active, reduced, quoteKey, onSelect }) {
   return (
     <motion.button
       type="button"
@@ -136,36 +251,52 @@ function StepButton({ step, active, reduced, onSelect }) {
     >
       <span className="step-kicker">
         <StepIcon id={step.id} />
-        {step.kicker}
+        <motion.span key={`${quoteKey}-kicker`} {...fade(reduced)} style={{ display: 'inline-block' }}>
+          {step.kicker}
+        </motion.span>
       </span>
       <span className="step-name">{step.name}</span>
-      <small>“{step.example}”</small>
+      <motion.small key={quoteKey} {...fade(reduced)} style={{ display: 'block' }}>
+        “{step.example}”
+      </motion.small>
     </motion.button>
   )
 }
 
 function SystemMap() {
   const reduced = useReducedMotion() === true
-  const [activeId, setActiveId] = useState(STEPS[0].id)
+  const [cursor, setCursor] = useState({ scenario: 0, step: 0 })
   const [wantsPlay, setWantsPlay] = useState(true)
+  const [cycleKey, setCycleKey] = useState(0)
   const isPlaying = wantsPlay && !reduced
-  const activeStep = STEPS.find((step) => step.id === activeId) ?? STEPS[0]
+  const scenario = SCENARIOS[cursor.scenario]
+  const steps = scenario.steps
+  const boundary = steps.slice(0, 3)
+  const checks = steps[3]
+  const activeStep = steps[cursor.step] ?? steps[0]
+  const activeId = activeStep.id
 
   useEffect(() => {
     if (!isPlaying) return undefined
 
     const timer = window.setInterval(() => {
-      setActiveId((current) => {
-        const index = STEPS.findIndex((step) => step.id === current)
-        return STEPS[(index + 1) % STEPS.length].id
+      setCursor((current) => {
+        if (current.step < LAST_STEP) return { ...current, step: current.step + 1 }
+        return { scenario: (current.scenario + 1) % SCENARIOS.length, step: 0 }
       })
     }, STEP_MS)
 
     return () => window.clearInterval(timer)
-  }, [isPlaying])
+  }, [isPlaying, cycleKey])
+
+  const selectScenario = (index) => {
+    setCursor({ scenario: index, step: 0 })
+    setCycleKey((value) => value + 1)
+  }
 
   const selectStep = (id) => {
-    setActiveId(id)
+    const index = steps.findIndex((step) => step.id === id)
+    setCursor((current) => ({ ...current, step: index < 0 ? 0 : index }))
     setWantsPlay(false)
   }
 
@@ -175,33 +306,37 @@ function SystemMap() {
   }
 
   const goNext = () => {
-    const index = STEPS.findIndex((step) => step.id === activeId)
-    setActiveId(STEPS[(index + 1) % STEPS.length].id)
+    setCursor((current) => {
+      if (current.step < LAST_STEP) return { ...current, step: current.step + 1 }
+      return { scenario: (current.scenario + 1) % SCENARIOS.length, step: 0 }
+    })
     setWantsPlay(false)
   }
-
-  const activeIndex = STEPS.findIndex((step) => step.id === activeId)
 
   return (
     <SpotlightSurface style={{ minWidth: 0, alignSelf: 'center' }}>
       <figure className="system-map" data-playing={isPlaying ? 'true' : 'false'}>
         <figcaption className="system-map-head">
-          <span>01 / How an AI agent works</span>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={scenario.id} {...fade(reduced)} style={{ display: 'block' }}>
+              {scenario.caption}
+            </motion.span>
+          </AnimatePresence>
           <div className="system-map-controls">
             <div className="system-progress" role="group" aria-label="Walkthrough progress">
-              {STEPS.map((step, index) => (
+              {steps.map((step, index) => (
                 <button
                   key={step.id}
                   type="button"
                   className={
-                    index === activeIndex
+                    index === cursor.step
                       ? 'system-progress-dot active'
-                      : index < activeIndex
+                      : index < cursor.step
                         ? 'system-progress-dot done'
                         : 'system-progress-dot'
                   }
                   aria-label={`${step.kicker}: ${step.name}`}
-                  aria-current={index === activeIndex ? 'step' : undefined}
+                  aria-current={index === cursor.step ? 'step' : undefined}
                   onClick={() => selectStep(step.id)}
                 />
               ))}
@@ -220,34 +355,75 @@ function SystemMap() {
             </button>
           </div>
         </figcaption>
-        <p className="scenario-pill">Example: &quot;Find a flight under $400&quot;</p>
+        <div className="scenario-tabs" role="tablist" aria-label="Walkthrough scenarios">
+          {SCENARIOS.map((item, index) => {
+            const selected = index === cursor.scenario
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`scenario-tab-${item.id}`}
+                className={selected ? 'scenario-tab active' : 'scenario-tab'}
+                aria-selected={selected}
+                onClick={() => selectScenario(index)}
+              >
+                {selected && !reduced ? (
+                  <motion.span
+                    className="scenario-tab-pill"
+                    layoutId="scenario-tab-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+                  />
+                ) : null}
+                <span className="scenario-tab-label">{item.tab}</span>
+              </button>
+            )
+          })}
+        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={scenario.id} className="scenario-pill" {...fade(reduced)}>
+            {scenario.pill}
+          </motion.p>
+        </AnimatePresence>
         <div className="system-boundary">
           <p>RULES &amp; PERMISSIONS</p>
-          {BOUNDARY.map((step, index) => (
+          {boundary.map((step, index) => (
             <Fragment key={step.id}>
               {index > 0 ? (
                 <FlowConnector playing={isPlaying} active={step.id === activeId} />
               ) : null}
-              <StepButton step={step} active={activeId === step.id} reduced={reduced} onSelect={selectStep} />
+              <StepButton
+                step={step}
+                active={activeId === step.id}
+                reduced={reduced}
+                quoteKey={`${scenario.id}-${step.id}`}
+                onSelect={selectStep}
+              />
             </Fragment>
           ))}
         </div>
-        <StepButton step={CHECKS} active={activeId === CHECKS.id} reduced={reduced} onSelect={selectStep} />
+        <StepButton
+          step={checks}
+          active={activeId === checks.id}
+          reduced={reduced}
+          quoteKey={`${scenario.id}-${checks.id}`}
+          onSelect={selectStep}
+        />
         <div className="system-inspector" aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={activeStep.id}
-              style={{ margin: 0 }}
-              initial={reduced ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-            >
+            <motion.p key={`${scenario.id}-${activeStep.id}`} style={{ margin: 0 }} {...fade(reduced)}>
               {activeStep.detail}
             </motion.p>
           </AnimatePresence>
         </div>
-        <p className="figure-note">The model suggests a step. The surrounding software limits and checks its actions.</p>
+        <div className="system-map-foot">
+          <p className="figure-note">
+            The model suggests a step. The surrounding software limits and checks its actions.
+          </p>
+          <a className="scenario-link" href={scenario.url} target="_blank" rel="noreferrer">
+            Read full guide ↗
+          </a>
+        </div>
       </figure>
     </SpotlightSurface>
   )
