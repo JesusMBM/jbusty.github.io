@@ -21,7 +21,10 @@ export default function HeaderNav() {
   const reduced = useReducedMotion() === true
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled((prev) => (prev ? y > 16 : y > 48))
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
