@@ -466,6 +466,356 @@ footer {
   margin-top: 8px;
 }
 
+.visual-explainer {
+  --spot-x: 50%;
+  --spot-y: 32%;
+  max-width: 1320px;
+  margin: 0 auto 36px;
+  padding: 0 24px;
+  overflow-x: clip;
+}
+
+.visual-explainer .ve-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 26px 26px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-glass);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.32),
+    0 0 42px rgba(124, 58, 237, 0.18),
+    inset 0 1px 0 rgba(216, 180, 254, 0.14);
+}
+
+.visual-explainer .ve-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px circle at var(--spot-x) var(--spot-y), rgba(167, 139, 250, 0.16), transparent 52%),
+    radial-gradient(280px circle at 88% 12%, rgba(232, 121, 249, 0.1), transparent 46%);
+}
+
+.visual-explainer .ve-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ve-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.ve-head h2 {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+}
+
+.ve-head .eyebrow {
+  margin-bottom: 8px;
+}
+
+.ve-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ve-actions button {
+  min-height: 44px;
+}
+
+.ve-stage-wrap {
+  overflow: hidden;
+  margin: 4px 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(24, 18, 43, 0.55), rgba(8, 6, 15, 0.55)),
+    radial-gradient(ellipse 70% 80% at 50% 120%, rgba(124, 58, 237, 0.18), transparent 60%);
+}
+
+.ve-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 720 / 220;
+  overflow: visible;
+}
+
+.ve-stage .ve-rail {
+  fill: none;
+  stroke: url(#ve-g);
+  stroke-width: 2;
+  opacity: 0.38;
+}
+
+.ve-stage .ve-pulse {
+  fill: none;
+  stroke: url(#ve-g);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 14 26;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.85));
+  animation: ve-dash 1.35s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.ve-stage .ve-pulse-ok {
+  stroke: url(#ve-ok);
+}
+
+.ve-stage .ve-pulse-warn {
+  stroke: #fb7185;
+  filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.7));
+}
+
+.ve-stage .ve-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.52;
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  will-change: transform, opacity;
+}
+
+.ve-stage .ve-node.is-lit {
+  opacity: 0.88;
+}
+
+.ve-stage .ve-node.is-active {
+  opacity: 1;
+  transform: translateZ(0) scale(1.08);
+}
+
+.ve-stage .ve-halo {
+  fill: rgba(167, 139, 250, 0.22);
+  stroke: rgba(216, 180, 254, 0.35);
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.ve-stage .ve-node.is-active .ve-halo {
+  opacity: 1;
+}
+
+.ve-stage .ve-core {
+  fill: #18122b;
+  stroke: url(#ve-g);
+  stroke-width: 2;
+}
+
+.ve-stage .ve-node.is-active .ve-core {
+  fill: rgba(124, 58, 237, 0.42);
+  filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.7));
+}
+
+.ve-stage .ve-core-label,
+.ve-stage .ve-sub,
+.ve-stage .ve-caption-svg,
+.ve-stage .ve-layer-label {
+  fill: var(--ink);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.ve-stage .ve-core-label {
+  font-size: 11px;
+}
+
+.ve-stage .ve-sub,
+.ve-stage .ve-layer-label {
+  font-size: 12px;
+}
+
+.ve-stage .ve-muted {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ve-stage .ve-layer {
+  fill: rgba(24, 18, 43, 0.88);
+  stroke: var(--line);
+  stroke-width: 1.25;
+  transition: fill 0.45s var(--ease), stroke 0.45s var(--ease), transform 0.45s var(--ease);
+}
+
+.ve-stage .ve-node.is-lit .ve-layer,
+.ve-stage .ve-node.is-active .ve-layer {
+  fill: rgba(124, 58, 237, 0.28);
+  stroke: var(--accent-bright);
+}
+
+.ve-stage .ve-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  fill: url(#ve-g);
+  opacity: 0.35;
+  transition: opacity 0.45s var(--ease);
+}
+
+.ve-stage .ve-node.is-active .ve-bar,
+.ve-stage .ve-node.is-lit .ve-bar {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.55));
+}
+
+.ve-stage .ve-sandbox {
+  fill: rgba(124, 58, 237, 0.1);
+  stroke: var(--orchid);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.45));
+}
+
+.ve-stage .ve-wall {
+  stroke: #fb7185;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.ve-stage[data-step='2'] .ve-wall,
+.ve-stage[data-step='3'] .ve-wall {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.65));
+}
+
+.ve-stage .ve-gate {
+  fill: rgba(134, 239, 172, 0.16);
+  stroke: url(#ve-ok);
+  stroke-width: 2;
+}
+
+.ve-stage[data-step='1'] .ve-gate {
+  filter: drop-shadow(0 0 10px rgba(134, 239, 172, 0.7));
+}
+
+.ve-stage .ve-pulse-step {
+  opacity: 0;
+}
+
+.ve-stage[data-step='0'] .ve-pulse-0,
+.ve-stage[data-step='1'] .ve-pulse-1,
+.ve-stage[data-step='2'] .ve-pulse-2,
+.ve-stage[data-step='3'] .ve-pulse-3 {
+  opacity: 1;
+}
+
+.ve-stage .ve-alert-ring {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 2.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ve-stage .ve-node.is-active .ve-alert-ring {
+  opacity: 0.95;
+  animation: ve-ring 1.15s var(--ease) infinite;
+}
+
+.ve-stage .ve-shield {
+  fill: rgba(124, 58, 237, 0.35);
+  stroke: var(--orchid);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.5s var(--ease);
+}
+
+.ve-stage .ve-node.is-active .ve-shield {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.8));
+}
+
+.ve-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.ve-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.ve-pill-num {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--orchid);
+}
+
+.ve-pill-label {
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.ve-copy {
+  min-height: 4.6em;
+  margin: 0;
+  padding: 16px 18px;
+  border-left: 3px solid var(--accent-bright);
+  border-radius: 0 14px 14px 0;
+  background: rgba(24, 18, 43, 0.72);
+  color: var(--muted);
+}
+
+.ve-copy strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.02rem;
+  letter-spacing: -0.03em;
+}
+
+@keyframes ve-dash {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+@keyframes ve-ring {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: scale(1.16);
+    opacity: 0.28;
+  }
+}
+
 .reading-layout {
   display: grid;
   grid-template-columns: 240px minmax(0, 900px);
@@ -1200,6 +1550,28 @@ footer a:hover {
     padding: 20px;
   }
 
+  .visual-explainer {
+    padding: 0 20px;
+    margin-bottom: 24px;
+  }
+
+  .visual-explainer .ve-shell {
+    padding: 20px;
+  }
+
+  .ve-pills {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ve-pill,
+  .ve-actions button {
+    min-height: 44px;
+  }
+
+  .ve-copy {
+    min-height: 0;
+  }
+
   .chart-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
@@ -1234,6 +1606,12 @@ footer a:hover {
     right: 0;
     left: auto;
     width: min(360px, calc(100vw - 24px));
+  }
+}
+
+@media (max-width: 420px) {
+  .ve-pills {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1296,8 +1674,21 @@ footer a:hover {
   .guide-hero h1,
   .guide-hero .summary,
   .guide-hero .byline,
-  .guide-hero .takeaways {
+  .guide-hero .takeaways,
+  .ve-stage .ve-node,
+  .ve-stage .ve-node.is-active,
+  .ve-stage .ve-shield {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .ve-stage .ve-pulse,
+  .ve-stage .ve-alert-ring {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .ve-stage .ve-node.is-active .ve-alert-ring {
+    opacity: 0.85 !important;
   }
 }
