@@ -61,8 +61,8 @@ export default function AboutSection() {
             </dd>
           </div>
           <div className="credential-item">
-            <dt>Certification</dt>
-            <dd>ISC2 Certified in Cybersecurity (CC)</dd>
+            <dt>Certifications</dt>
+            <dd>ISC2 Certified in Cybersecurity (CC) · CompTIA CySA+</dd>
           </div>
         </dl>
       </div>

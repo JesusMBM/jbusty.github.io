@@ -46,3 +46,69 @@ for(const wrapper of document.querySelectorAll('[data-interactive]')){
  const data=JSON.parse(wrapper.querySelector('.interactive-data').textContent),root=wrapper.querySelector('.interactive-body'),kind=wrapper.dataset.interactive;
  if(kind==='lifecycle'||kind==='openness')tabs(root,data,kind);else if(kind==='quiz')quiz(root,data);else if(kind==='decoys')decoys(root,data);else if(kind==='cost')calculator(root,data);else if(kind==='comparison')comparison(root,data)
 }
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const finePointer=window.matchMedia('(hover: hover) and (pointer: fine)').matches
+const progressBar=document.querySelector('.scroll-progress')
+const siteHeader=document.querySelector('.site-header')
+let progressFrame=0
+function updateProgress(){
+ const scrolled=window.scrollY||document.documentElement.scrollTop||0
+ const max=document.documentElement.scrollHeight-window.innerHeight
+ const progress=max>0?Math.min(1,Math.max(0,scrolled/max)):0
+ progressBar?.style.setProperty('--progress',String(progress))
+ siteHeader?.classList.toggle('scrolled',scrolled>12)
+ progressFrame=0
+}
+window.addEventListener('scroll',()=>{if(progressFrame)return;progressFrame=requestAnimationFrame(updateProgress)},{passive:true})
+updateProgress()
+const revealNodes=document.querySelectorAll('.guide-body > section, .cards article, .callout, .flow, .interactive, .table-scroll')
+if(reduceMotion||!('IntersectionObserver' in window)){
+ revealNodes.forEach(node=>node.classList.add('reveal','is-visible'))
+}else{
+ const revealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(!entry.isIntersecting)return;entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)})
+ },{threshold:0.12,rootMargin:'0px 0px -5% 0px'})
+ revealNodes.forEach(node=>{node.classList.add('reveal');revealObserver.observe(node)})
+}
+const tocLinks=[...document.querySelectorAll('.contents a[href^="#"]')]
+const tocPairs=tocLinks.flatMap(link=>{const section=document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));return section?[[section,link]]:[]})
+if(tocPairs.length&&'IntersectionObserver' in window){
+ const seen=new Set()
+ const spy=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(entry.isIntersecting)seen.add(entry.target);else seen.delete(entry.target)})
+  let current=null,best=Infinity
+  seen.forEach(section=>{const distance=Math.abs(section.getBoundingClientRect().top);if(distance<best){best=distance;current=section}})
+  tocPairs.forEach(([section,link])=>link.classList.toggle('is-active',section===current))
+ },{rootMargin:'-18% 0px -55% 0px',threshold:[0.1,0.25,0.5]})
+ tocPairs.forEach(([section])=>spy.observe(section))
+}
+if(!reduceMotion&&finePointer){
+ document.querySelectorAll('.cards article, .interactive, .takeaways, .flow, .callout').forEach(node=>{
+  node.addEventListener('pointermove',event=>{
+   const rect=node.getBoundingClientRect()
+   if(!rect.width||!rect.height)return
+   node.style.setProperty('--spot-x',`${((event.clientX-rect.left)/rect.width)*100}%`)
+   node.style.setProperty('--spot-y',`${((event.clientY-rect.top)/rect.height)*100}%`)
+  },{passive:true})
+ })
+}
+document.querySelectorAll('.flow ol').forEach(list=>{
+ const items=[...list.querySelectorAll('li')]
+ if(!items.length)return
+ let idx=0,paused=reduceMotion,timer=null
+ const activate=i=>{idx=i;items.forEach((li,k)=>li.classList.toggle('is-step-active',k===idx))}
+ items.forEach((li,k)=>{
+  li.addEventListener('click',()=>{paused=true;if(timer){clearInterval(timer);timer=null}activate(k)})
+  li.addEventListener('mouseenter',()=>{if(!paused)activate(k)})
+ })
+ activate(0)
+ if(!reduceMotion&&'IntersectionObserver' in window){
+  const flowIo=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting&&!paused&&!timer){timer=setInterval(()=>activate((idx+1)%items.length),1900)}
+    else if(!entry.isIntersecting&&timer){clearInterval(timer);timer=null}
+   })
+  },{threshold:0.25})
+  flowIo.observe(list)
+ }
+})

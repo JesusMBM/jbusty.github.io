@@ -1,16 +1,16 @@
 :root {
   color-scheme: dark;
-  --bg: #070b0a;
-  --surface: #0d1412;
-  --surface-2: #121c18;
-  --surface-glass: rgba(13, 20, 18, 0.72);
-  --ink: #f3f5f1;
-  --muted: #9aa8a0;
-  --accent: #1b6b4f;
-  --accent-bright: #34d399;
-  --lime: #d9f99d;
-  --line: rgba(217, 249, 157, 0.14);
-  --line-strong: rgba(217, 249, 157, 0.28);
+  --bg: #08060f;
+  --surface: #110d1e;
+  --surface-2: #18122b;
+  --surface-glass: rgba(17, 13, 30, 0.76);
+  --ink: #f4f1fb;
+  --muted: #a69ec0;
+  --accent: #7c3aed;
+  --accent-bright: #a78bfa;
+  --lime: #d8b4fe;
+  --line: rgba(192, 132, 252, 0.16);
+  --line-strong: rgba(192, 132, 252, 0.34);
   --mono: 'DM Mono', ui-monospace, monospace;
   --display: 'Space Grotesk', system-ui, sans-serif;
   --body: Manrope, system-ui, sans-serif;
@@ -216,7 +216,7 @@ p {
 }
 
 .button.ghost:hover {
-  background: rgba(217, 249, 157, 0.08);
+  background: rgba(216, 180, 254, 0.1);
 }
 
 .ambient-backdrop {
@@ -226,10 +226,10 @@ p {
   pointer-events: none;
   overflow: hidden;
   background-image:
-    radial-gradient(ellipse 46% 38% at 12% 8%, rgba(27, 107, 79, 0.34), transparent 62%),
-    radial-gradient(ellipse 38% 32% at 88% 14%, rgba(217, 249, 157, 0.1), transparent 58%),
-    radial-gradient(ellipse 42% 36% at 72% 86%, rgba(52, 211, 153, 0.12), transparent 64%),
-    radial-gradient(circle at 1px 1px, rgba(217, 249, 157, 0.07) 1px, transparent 0);
+    radial-gradient(ellipse 46% 38% at 12% 8%, rgba(124, 58, 237, 0.38), transparent 62%),
+    radial-gradient(ellipse 38% 32% at 88% 14%, rgba(216, 180, 254, 0.12), transparent 58%),
+    radial-gradient(ellipse 42% 36% at 72% 86%, rgba(167, 139, 250, 0.14), transparent 64%),
+    radial-gradient(circle at 1px 1px, rgba(192, 132, 252, 0.08) 1px, transparent 0);
   background-size: auto, auto, auto, 28px 28px;
 }
 
@@ -401,7 +401,7 @@ p {
   margin-right: 8px;
   border-radius: 50%;
   background: var(--accent-bright);
-  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.55);
   animation: status-pulse 2.4s ease-out infinite;
   vertical-align: middle;
 }
@@ -459,7 +459,7 @@ p {
 
 .system-node.active {
   border-color: var(--lime);
-  box-shadow: 0 0 0 1px rgba(217, 249, 157, 0.2), 0 0 28px rgba(52, 211, 153, 0.12);
+  box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.22), 0 0 28px rgba(124, 58, 237, 0.22);
 }
 
 .system-loop {
@@ -483,7 +483,7 @@ p {
 }
 
 .system-loop small {
-  color: rgba(243, 245, 241, 0.82);
+  color: rgba(244, 241, 251, 0.88);
 }
 
 .flow-connector,
@@ -525,7 +525,7 @@ p {
   padding: 14px 16px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(7, 11, 10, 0.45);
+  background: rgba(8, 6, 15, 0.5);
   font-size: 0.92rem;
   color: var(--muted);
 }
@@ -655,7 +655,7 @@ p {
   opacity: 0;
   background: radial-gradient(
     420px circle at var(--spot-x) var(--spot-y),
-    rgba(217, 249, 157, 0.16),
+    rgba(216, 180, 254, 0.18),
     transparent 46%
   );
   transition: opacity 0.28s ease;
@@ -670,7 +670,7 @@ p {
   grid-column: 1 / -1;
   min-height: 360px;
   padding: 36px;
-  background: linear-gradient(160deg, rgba(27, 107, 79, 0.42), var(--surface));
+  background: linear-gradient(160deg, rgba(124, 58, 237, 0.42), var(--surface));
   border-color: var(--line-strong);
 }
 
@@ -818,7 +818,7 @@ p {
   padding-bottom: 28px;
   border-top: 1px solid var(--line);
   background:
-    linear-gradient(180deg, rgba(27, 107, 79, 0.16), transparent 42%),
+    linear-gradient(180deg, rgba(124, 58, 237, 0.2), transparent 42%),
     var(--bg);
 }
 
@@ -898,13 +898,13 @@ p {
 
 @keyframes status-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+    box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.5);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
+    box-shadow: 0 0 0 10px rgba(167, 139, 250, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+    box-shadow: 0 0 0 0 rgba(167, 139, 250, 0);
   }
 }
 
