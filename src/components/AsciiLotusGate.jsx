@@ -5,142 +5,210 @@ import { AsciiScramble, EASE_OUT_EXPO } from '../motion/primitives'
 const RAMP = ' .,:;+xX08S#@'
 const RAMP_LEN = RAMP.length - 1
 
-// Precomputed iridescent palette buckets (zero string allocation per cell per frame!)
-const GLYPH_PALETTE = [
-  'rgba(124, 58, 237, 0.52)',
-  'rgba(147, 51, 234, 0.66)',
-  'rgba(167, 139, 250, 0.78)',
-  'rgba(216, 180, 254, 0.90)',
-  'rgba(232, 121, 249, 0.94)',
-  'rgba(248, 245, 255, 0.98)',
-  // Cyan highlights (indices 6..8)
-  'rgba(56, 189, 248, 0.74)',
-  'rgba(103, 232, 249, 0.90)',
-  'rgba(224, 242, 254, 0.98)',
-]
+// Draws a lush, sculpted, iridescent multi-layered lotus/rose flower + curved stem + leaves
+// onto an offscreen canvas ONCE per resize so animation runs at <1ms/frame!
+function paintVibrantFlower(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h)
 
-function sampleHolographicFlower(x, y, t, warp) {
-  const zoom = 1 / (1 + warp * 1.55)
-  const px = x * zoom
-  const py = y * zoom
+  const cx = w * 0.5
+  const cy = h * 0.41
+  const size = Math.min(w * 0.44, h * 0.34)
 
-  const fx = px
-  const fy = py + 0.16
-  const r2 = fx * fx + fy * fy
-  const r = Math.sqrt(r2)
-  const theta = Math.atan2(fy, fx)
+  // Soft ambient iridescent halo behind the blossom
+  const halo = ctx.createRadialGradient(cx, cy, size * 0.05, cx, cy, size * 1.45)
+  halo.addColorStop(0, 'rgba(232, 121, 249, 0.38)')
+  halo.addColorStop(0.4, 'rgba(124, 58, 237, 0.24)')
+  halo.addColorStop(0.75, 'rgba(34, 211, 238, 0.12)')
+  halo.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = halo
+  ctx.fillRect(0, 0, w, h)
 
-  const breathe = 1 + 0.04 * Math.sin(t * 1.25) + warp * 0.32
-  const rot = t * 0.11 + warp * 0.7
+  // 1. Curved stem flowing down from the flower base
+  ctx.save()
+  const stemGrad = ctx.createLinearGradient(cx, cy + size * 0.35, cx, cy + size * 1.65)
+  stemGrad.addColorStop(0, '#c084fc')
+  stemGrad.addColorStop(0.45, '#6366f1')
+  stemGrad.addColorStop(1, '#22d3ee')
+  ctx.strokeStyle = stemGrad
+  ctx.lineWidth = Math.max(6, size * 0.065)
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(cx, cy + size * 0.42)
+  ctx.bezierCurveTo(
+    cx + size * 0.14,
+    cy + size * 0.86,
+    cx - size * 0.12,
+    cy + size * 1.24,
+    cx + size * 0.06,
+    cy + size * 1.68,
+  )
+  ctx.stroke()
+  ctx.restore()
 
-  let shock = 0
-  if (warp > 0.01) {
-    const dShock = (r - warp * 1.75) * 7.2
-    shock = Math.exp(-dShock * dShock) * (1.2 - warp * 0.45)
+  // Helper to draw a sculpted, shaded botanical leaf
+  const drawLeaf = (ox, oy, angle, len, wid, c1, c2, c3) => {
+    ctx.save()
+    ctx.translate(ox, oy)
+    ctx.rotate(angle)
+
+    const lg = ctx.createLinearGradient(0, 0, len, 0)
+    lg.addColorStop(0, c1)
+    lg.addColorStop(0.55, c2)
+    lg.addColorStop(1, c3)
+
+    ctx.fillStyle = lg
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.bezierCurveTo(len * 0.28, -wid, len * 0.78, -wid * 0.82, len, 0)
+    ctx.bezierCurveTo(len * 0.78, wid * 0.82, len * 0.28, wid, 0, 0)
+    ctx.closePath()
+    ctx.fill()
+
+    // Bright center vein highlight
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.68)'
+    ctx.lineWidth = Math.max(1.5, size * 0.014)
+    ctx.beginPath()
+    ctx.moveTo(len * 0.08, 0)
+    ctx.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.88, 0)
+    ctx.stroke()
+
+    ctx.restore()
   }
 
-  let flowerVal = 0
-  let flowerEdge = 0
+  // Three lush leaves branching off the stem
+  drawLeaf(
+    cx - size * 0.02,
+    cy + size * 0.92,
+    2.58,
+    size * 0.76,
+    size * 0.24,
+    '#312e81',
+    '#3b82f6',
+    '#22d3ee',
+  )
+  drawLeaf(
+    cx + size * 0.05,
+    cy + size * 0.74,
+    0.42,
+    size * 0.64,
+    size * 0.21,
+    '#4c1d95',
+    '#a855f7',
+    '#38bdf8',
+  )
+  drawLeaf(
+    cx - size * 0.03,
+    cy + size * 1.24,
+    2.44,
+    size * 0.78,
+    size * 0.25,
+    '#1e1b4b',
+    '#06b6d4',
+    '#67e8f9',
+  )
 
-  // Quick bounding check for flower head
-  if (r < 0.72 * breathe) {
-    const evalTier = (count, radius, sharpness, angleOff, weight) => {
-      const a = theta + angleOff
-      const sector = 6.28318530718 / count
-      const local = (((a % sector) + sector * 1.5) % sector) - sector * 0.5
-      const normA = Math.abs(local) / (sector * 0.5)
+  // Helper to draw one sculpted 3D cupped flower petal with iridescent gradient + luminous rim
+  const drawPetal = (angle, length, width, colors, rimColor) => {
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(angle)
 
-      const cosA = Math.cos(normA * 1.5707963)
-      if (cosA <= 0.001) return null
-      const pLen = radius * Math.pow(cosA, sharpness)
-      if (r > pLen) return null
+    const grad = ctx.createLinearGradient(0, 0, 0, -length)
+    grad.addColorStop(0, colors[0])
+    grad.addColorStop(0.45, colors[1])
+    grad.addColorStop(0.82, colors[2])
+    grad.addColorStop(1, colors[3])
 
-      const u = r / pLen
-      const sinU = Math.sin(u * 3.14159265)
-      const body = sinU * (0.46 + 0.24 * cosA)
-      const vein = Math.exp(-(normA * normA * 5.76)) * 0.36
-      const tipD = (1 - u) * 5.8
-      const tipRim = Math.exp(-(tipD * tipD)) * 0.62
-      const sideD = (1 - normA) * 5.0
-      const sideRim = Math.exp(-(sideD * sideD)) * sinU * 0.42
-      const light = 0.72 + 0.28 * Math.cos(a + 0.6)
+    ctx.fillStyle = grad
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.bezierCurveTo(
+      -width * 0.92,
+      -length * 0.28,
+      -width * 0.82,
+      -length * 0.78,
+      0,
+      -length,
+    )
+    ctx.bezierCurveTo(
+      width * 0.82,
+      -length * 0.78,
+      width * 0.92,
+      -length * 0.28,
+      0,
+      0,
+    )
+    ctx.closePath()
+    ctx.fill()
 
-      return {
-        val: Math.min(1, (body + vein + tipRim * 0.72 + sideRim * 0.6) * light * weight),
-        edge: Math.min(1, (tipRim + sideRim) * weight),
-      }
-    }
+    // Soft dark fold shadow at base so overlapping petals pop in 3D
+    const fold = ctx.createRadialGradient(0, -length * 0.14, 0, 0, -length * 0.14, length * 0.42)
+    fold.addColorStop(0, 'rgba(12, 6, 28, 0.55)')
+    fold.addColorStop(1, 'rgba(12, 6, 28, 0)')
+    ctx.fillStyle = fold
+    ctx.fill()
 
-    const outer = evalTier(9, 0.58 * breathe, 0.58, rot * 0.4, 0.84)
-    if (outer) {
-      flowerVal = outer.val
-      flowerEdge = outer.edge
-    }
-    const mid = evalTier(7, 0.44 * breathe, 0.52, -rot * 0.5 + 0.4488, 0.96)
-    if (mid && mid.val > 0.08) {
-      flowerVal = Math.max(flowerVal * 0.45, mid.val)
-      flowerEdge = Math.max(flowerEdge * 0.5, mid.edge)
-    }
-    const inner = evalTier(5, 0.28 * breathe, 0.46, rot * 0.65, 1.08)
-    if (inner && inner.val > 0.08) {
-      flowerVal = Math.max(flowerVal * 0.4, inner.val)
-      flowerEdge = Math.max(flowerEdge * 0.5, inner.edge)
-    }
+    // Luminous rim highlight along the outer tip of the petal
+    ctx.strokeStyle = rimColor
+    ctx.lineWidth = Math.max(1.8, size * 0.018)
+    ctx.stroke()
+
+    ctx.restore()
   }
 
-  const heart = r2 < 0.14 ? Math.exp(-r2 * 36) * (0.98 + 0.16 * Math.sin(t * 2.2)) : 0
-  flowerVal = Math.max(flowerVal, heart)
-
-  // Curved stem
-  let stemVal = 0
-  if (py > 0.18 && py < 1.08 && Math.abs(px) < 0.18) {
-    const dy = py - 0.18
-    const sCurve = Math.sin(dy * 3.4) * 0.075 - dy * 0.04
-    const dStem = Math.abs(px - sCurve)
-    const stemW = 0.028 * (1 - dy * 0.22)
-    if (dStem < stemW * 2.4) {
-      const ds = dStem / stemW
-      stemVal = Math.exp(-(ds * ds)) * 0.72 * Math.min(1, (1.08 - py) * 3)
-    }
+  // Layer 1: Wide outer petals (deep indigo -> electric violet -> vibrant cyan tips)
+  const outerCount = 8
+  for (let i = 0; i < outerCount; i += 1) {
+    const a = (i / outerCount) * Math.PI * 2 + 0.18
+    const cyanSide = i % 2 === 0
+    drawPetal(
+      a,
+      size * 1.04,
+      size * 0.44,
+      cyanSide
+        ? ['#1e1b4b', '#6d28d9', '#38bdf8', '#cffafe']
+        : ['#2e1065', '#7c3aed', '#c084fc', '#e0f2fe'],
+      cyanSide ? 'rgba(103, 232, 249, 0.85)' : 'rgba(216, 180, 254, 0.82)',
+    )
   }
 
-  // Sculpted leaves
-  let leafVal = 0
-  let leafEdge = 0
-  if (py > 0.28 && py < 1.05 && Math.abs(px) < 0.48) {
-    const evalLeaf = (cx, cy, ca, sa, len, width) => {
-      const dx = px - cx
-      const dy = py - cy
-      const lx = dx * ca + dy * sa
-      if (lx < 0 || lx > len) return
-      const ly = -dx * sa + dy * ca
-      const u = lx / len
-      const sinU = Math.sin(u * 3.14159265)
-      const halfW = width * sinU
-      const d = Math.abs(ly)
-      if (halfW <= 0.001 || d > halfW) return
-      const norm = d / halfW
-      const rimD = (1 - norm) * 4.5
-      const rim = Math.exp(-(rimD * rimD)) * 0.55
-      const body = (1 - norm * 0.55) * sinU * 0.78
-      const v = Math.min(1, body + rim * 0.5)
-      if (v > leafVal) leafVal = v
-      if (rim > leafEdge) leafEdge = rim
-    }
-
-    evalLeaf(-0.02, 0.56, -0.846, 0.533, 0.36, 0.12)
-    evalLeaf(0.03, 0.42, 0.868, 0.497, 0.30, 0.105)
-    evalLeaf(-0.03, 0.80, -0.751, 0.660, 0.34, 0.115)
+  // Layer 2: Mid-tier lush petals (royal purple -> vivid magenta -> glowing orchid/cyan)
+  const midCount = 7
+  for (let i = 0; i < midCount; i += 1) {
+    const a = (i / midCount) * Math.PI * 2 + 0.55
+    drawPetal(
+      a,
+      size * 0.82,
+      size * 0.38,
+      ['#3b0764', '#9333ea', '#e879f9', '#f5d0fe'],
+      'rgba(244, 114, 182, 0.88)',
+    )
   }
 
-  const val = Math.max(flowerVal, stemVal, leafVal) + shock
-  if (val < 0.09) return null
+  // Layer 3: Inner crown petals (hot pink/magenta -> radiant lavender-white tips)
+  const innerCount = 6
+  for (let i = 0; i < innerCount; i += 1) {
+    const a = (i / innerCount) * Math.PI * 2 + 0.1
+    drawPetal(
+      a,
+      size * 0.56,
+      size * 0.30,
+      ['#701a75', '#db2777', '#f472b6', '#fdf4ff'],
+      'rgba(255, 255, 255, 0.92)',
+    )
+  }
 
-  const edge = Math.max(flowerEdge, leafEdge, shock * 0.85)
-  const isCyan = leafVal > flowerVal || (edge > 0.44 && Math.sin(theta * 2 + r * 4 - t * 0.5) > 0.15)
-  const isCore = r < 0.24 && flowerVal > 0.28
-
-  return { val: Math.min(1, val), edge: Math.min(1, edge), isCyan, isCore }
+  // Glowing golden-magenta stamen heart at the center of the flower
+  const heart = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.28)
+  heart.addColorStop(0, '#ffffff')
+  heart.addColorStop(0.28, '#fde047')
+  heart.addColorStop(0.55, '#f472b6')
+  heart.addColorStop(0.85, 'rgba(232, 121, 249, 0.55)')
+  heart.addColorStop(1, 'rgba(232, 121, 249, 0)')
+  ctx.fillStyle = heart
+  ctx.beginPath()
+  ctx.arc(cx, cy, size * 0.28, 0, Math.PI * 2)
+  ctx.fill()
 }
 
 export default function AsciiLotusGate({ open, onEnter }) {
@@ -192,48 +260,86 @@ export default function AsciiLotusGate({ open, onEnter }) {
     const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) return undefined
 
-    // Tiny hardware-upscaled glow buffer (zero CPU blur filter!)
-    const glowCanvas = document.createElement('canvas')
-    const glowCtx = glowCanvas.getContext('2d', { alpha: true })
+    // Offscreen painted vibrant flower sprite (drawn ONCE per resize!)
+    const flowerCanvas = document.createElement('canvas')
+    const flowerCtx = flowerCanvas.getContext('2d', { alpha: true })
 
     let rafId = 0
     let width = 0
     let height = 0
-    let cols = 0
-    let rows = 0
-    let cellW = 13
-    let cellH = 19
+    let cellW = 11
+    let cellH = 16
     let time = 0
     let lastTs = 0
+
+    // Pre-sampled luminous cells from the painted flower -> ultra-fast rendering!
+    let cells = []
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
     const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
-    const resize = () => {
+    const rebuildFlower = () => {
       const rect = canvas.getBoundingClientRect()
       width = Math.max(1, Math.floor(rect.width))
       height = Math.max(1, Math.floor(rect.height))
 
       const isMobile = width < 640
-      cellW = isMobile ? 13 : 13
-      cellH = isMobile ? 19 : 18
+      cellW = isMobile ? 11 : 11
+      cellH = isMobile ? 16 : 15
 
       canvas.width = width
       canvas.height = height
-      ctx.font = `600 13px "DM Mono", ui-monospace, monospace`
+      ctx.font = `600 12px "DM Mono", ui-monospace, monospace`
       ctx.textBaseline = 'top'
 
-      cols = Math.ceil(width / cellW)
-      rows = Math.ceil(height / cellH)
+      flowerCanvas.width = width
+      flowerCanvas.height = height
+      if (!flowerCtx) return
 
-      // Half-resolution offscreen buffer upscales with GPU bilinear smoothing = instant soft bloom!
-      glowCanvas.width = Math.max(1, Math.ceil(cols * 0.5))
-      glowCanvas.height = Math.max(1, Math.ceil(rows * 0.5))
+      paintVibrantFlower(flowerCtx, width, height)
+
+      // Sample pixel colors at every ASCII cell center ONCE
+      const img = flowerCtx.getImageData(0, 0, width, height).data
+      const nextCells = []
+      const cols = Math.ceil(width / cellW)
+      const rows = Math.ceil(height / cellH)
+
+      for (let r = 0; r < rows; r += 1) {
+        const py = Math.min(height - 1, Math.floor(r * cellH + cellH * 0.5))
+        for (let c = 0; c < cols; c += 1) {
+          const px = Math.min(width - 1, Math.floor(c * cellW + cellW * 0.5))
+          const idx = (py * width + px) * 4
+          const a = img[idx + 3] / 255
+          if (a < 0.14) continue
+
+          const R = img[idx]
+          const G = img[idx + 1]
+          const B = img[idx + 2]
+          const lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255
+          const intensity = Math.min(1, lum * 0.85 + a * 0.3)
+          if (intensity < 0.16) continue
+
+          // Boost saturation/brightness slightly for crisp neon ASCII skin
+          const br = Math.min(255, Math.round(R * 1.12 + 18))
+          const bg = Math.min(255, Math.round(G * 1.12 + 18))
+          const bb = Math.min(255, Math.round(B * 1.12 + 22))
+          const alpha = Math.min(1, 0.45 + intensity * 0.58)
+
+          nextCells.push({
+            x: c * cellW,
+            y: r * cellH,
+            baseIdx: Math.min(RAMP_LEN, Math.floor(intensity * RAMP_LEN)),
+            phase: (c * 0.37 + r * 0.53) % 6.283,
+            color: `rgba(${br},${bg},${bb},${alpha.toFixed(2)})`,
+          })
+        }
+      }
+
+      cells = nextCells
     }
 
     const drawFrame = (t, now) => {
       ctx.clearRect(0, 0, width, height)
-      if (glowCtx) glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height)
 
       pointer.x += (pointer.tx - pointer.x) * 0.08
       pointer.y += (pointer.ty - pointer.y) * 0.08
@@ -244,93 +350,56 @@ export default function AsciiLotusGate({ open, onEnter }) {
         warp = Math.min(1, elapsed * elapsed * (3 - 2 * elapsed))
       }
 
-      const aspect = width / Math.max(1, height)
-      const scale = width < 640 ? 1.15 : 1.02
-      const buckets = GLYPH_PALETTE.map(() => [])
+      // Smooth GPU transform: gentle breathing + subtle mouse parallax + bloom-warp zoom!
+      const breathe = 1 + 0.025 * Math.sin(t * 1.35) + warp * 0.95
+      const tilt = Math.sin(t * 0.7) * 0.018 + pointer.x * 0.03
+      const shiftX = -pointer.x * 16
+      const shiftY = -pointer.y * 12 + Math.sin(t * 1.05) * 4
 
-      for (let r = 0; r < rows; r += 1) {
-        const ny = ((r + 0.5) / rows - 0.5) * 2 * scale
-        const y = r * cellH
-        for (let c = 0; c < cols; c += 1) {
-          const nx = ((c + 0.5) / cols - 0.5) * 2 * aspect * scale
+      ctx.save()
+      ctx.translate(width * 0.5 + shiftX, height * 0.44 + shiftY)
+      ctx.rotate(tilt)
+      ctx.scale(breathe, breathe)
+      ctx.translate(-width * 0.5, -height * 0.44)
 
-          const s = sampleHolographicFlower(
-            nx - pointer.x * 0.1,
-            ny - pointer.y * 0.1,
-            t,
-            warp,
-          )
-          if (!s) continue
+      // 1. Vibrant painted holographic flower glow directly underneath (1 GPU blit!)
+      ctx.globalAlpha = Math.max(0, 0.78 - warp * 0.35)
+      ctx.drawImage(flowerCanvas, 0, 0)
 
-          if (glowCtx && (r & 1) === 0 && (c & 1) === 0) {
-            glowCtx.fillStyle = s.isCore
-              ? 'rgba(232, 121, 249, 0.78)'
-              : s.isCyan
-                ? 'rgba(56, 189, 248, 0.58)'
-                : 'rgba(139, 92, 246, 0.62)'
-            glowCtx.fillRect(c >> 1, r >> 1, 1, 1)
-          }
-
-          const emphasis = Math.min(1, s.val * 0.72 + s.edge * 0.55)
-          if (emphasis < 0.15) continue
-
-          const ch = RAMP[Math.min(RAMP_LEN, Math.floor(emphasis * RAMP_LEN))]
-          if (ch === ' ') continue
-
-          let bucketIdx
-          if (s.isCyan) {
-            bucketIdx = emphasis > 0.8 ? 8 : emphasis > 0.48 ? 7 : 6
-          } else if (s.isCore) {
-            bucketIdx = emphasis > 0.82 ? 5 : 4
-          } else {
-            bucketIdx = Math.min(4, Math.floor(emphasis * 5))
-          }
-
-          buckets[bucketIdx].push(ch, c * cellW, y)
-        }
+      // 2. Crisp, vibrant ASCII character skin shimmering over every petal & leaf!
+      ctx.globalAlpha = Math.max(0, 1 - warp * 0.55)
+      for (let i = 0; i < cells.length; i += 1) {
+        const cell = cells[i]
+        // Subtle living ASCII shimmer on edges
+        const shimmer = Math.sin(t * 2.6 + cell.phase) > 0.72 ? 1 : 0
+        const ch = RAMP[Math.min(RAMP_LEN, cell.baseIdx + shimmer)]
+        ctx.fillStyle = cell.color
+        ctx.fillText(ch, cell.x, cell.y)
       }
 
-      // GPU bilinear upscaled soft bloom underlay (no software blur!)
-      if (glowCtx) {
-        ctx.save()
-        ctx.imageSmoothingEnabled = true
-        ctx.imageSmoothingQuality = 'high'
-        ctx.globalAlpha = 0.72
-        ctx.drawImage(glowCanvas, 0, 0, width, height)
-        ctx.restore()
-      }
-
-      // Batched ASCII glyph draw (9 fillStyle switches total!)
-      for (let b = 0; b < buckets.length; b += 1) {
-        const list = buckets[b]
-        if (list.length === 0) continue
-        ctx.fillStyle = GLYPH_PALETTE[b]
-        for (let i = 0; i < list.length; i += 3) {
-          ctx.fillText(list[i], list[i + 1], list[i + 2])
-        }
-      }
+      ctx.restore()
     }
 
     const tick = (ts) => {
       rafId = window.requestAnimationFrame(tick)
       if (document.hidden) return
-      if (lastTs && ts - lastTs < 28) return // ~36fps cap: butter smooth, low CPU
+      if (lastTs && ts - lastTs < 28) return
       const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016
       lastTs = ts
       time += dt
       drawFrame(time, ts)
     }
 
-    resize()
-    drawFrame(1.2, performance.now())
+    rebuildFlower()
+    drawFrame(0.8, performance.now())
 
     if (!reduced) {
       rafId = window.requestAnimationFrame(tick)
     }
 
     const ro = new ResizeObserver(() => {
-      resize()
-      drawFrame(time || 1.2, performance.now())
+      rebuildFlower()
+      drawFrame(time || 0.8, performance.now())
     })
     ro.observe(canvas)
 
