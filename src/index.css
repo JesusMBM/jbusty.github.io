@@ -668,6 +668,100 @@ p {
   color: var(--lime);
 }
 
+/* Hero resume snapshot — calm 3-row “At a glance” card */
+.resume-snapshot {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.snapshot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.snapshot-link {
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--accent-bright);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.snapshot-link:hover {
+  color: var(--lime);
+}
+
+.snapshot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.snapshot-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(192, 132, 252, 0.12);
+}
+
+.snapshot-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.snapshot-tag {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-bright);
+}
+
+.snapshot-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.snapshot-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.snapshot-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(192, 132, 252, 0.14);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
 .scenario-pill {
   display: inline-flex;
   max-width: 100%;
@@ -1998,5 +2092,282 @@ main#main {
     box-shadow:
       0 14px 36px -14px rgba(0, 0, 0, 0.88),
       0 0 0 1px rgba(216, 180, 254, 0.08) inset;
+  }
+}
+
+/* Hero resume snapshot card */
+.resume-snapshot {
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(18px, 3vw, 24px);
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  border-radius: 16px;
+  background: rgba(18, 14, 32, 0.92);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+.snapshot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(192, 132, 252, 0.14);
+}
+
+.snapshot-head .snapshot-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f6f4fc;
+}
+
+.snapshot-link {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--accent-bright);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.snapshot-link:hover {
+  color: var(--lime);
+}
+
+.snapshot-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.snapshot-item {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: start;
+}
+
+.snapshot-tag {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.snapshot-copy {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #dcd7ee;
+}
+
+.snapshot-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(192, 132, 252, 0.14);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: rgba(200, 193, 223, 0.88);
+}
+
+/* About — experience timeline & skills */
+.about-experience,
+.about-skills {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-top: clamp(28px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+}
+
+.experience-eyebrow,
+.skills-eyebrow {
+  margin-bottom: 20px;
+}
+
+.credential-link {
+  color: var(--accent-bright);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.credential-link:hover {
+  color: var(--lime);
+}
+
+.experience-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 28px);
+}
+
+.experience-item {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+  gap: clamp(12px, 2.5vw, 24px);
+  padding: clamp(16px, 2.5vw, 22px);
+  border: 1px solid rgba(192, 132, 252, 0.16);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.experience-meta time {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--accent-bright);
+  margin-bottom: 6px;
+}
+
+.experience-role {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f6f4fc;
+}
+
+.experience-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.experience-bullets {
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.experience-bullets li {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #dcd7ee;
+}
+
+.experience-bullets li::marker {
+  color: rgba(167, 139, 250, 0.75);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.12);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: #dcd7ee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 32px);
+  min-width: 0;
+}
+
+.skill-group {
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 22px);
+  border: 1px solid rgba(192, 132, 252, 0.16);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.skill-group h3 {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f6f4fc;
+}
+
+.about-skills .tag-pill {
+  white-space: normal;
+}
+
+@media (max-width: 900px) {
+  .experience-item {
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .resume-snapshot {
+    padding: 18px 16px;
+  }
+
+  .snapshot-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .snapshot-copy {
+    font-size: 0.88rem;
+  }
+
+  .experience-item {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 16px;
+  }
+
+  .experience-bullets li {
+    font-size: 0.9rem;
+  }
+
+  .skills-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .skill-group {
+    padding: 18px 16px;
+  }
+
+  .tag-pill {
+    font-size: 0.66rem;
+    padding: 6px 11px;
+  }
+
+  .about-experience,
+  .about-skills {
+    padding-top: 32px;
+  }
+
+  .experience-list {
+    gap: 16px;
   }
 }

@@ -29,7 +29,17 @@ export default function ContactFooter() {
           <div className="contact-actions">
             <Magnetic>
               <a className="button primary" href={`mailto:${EMAIL}`}>
-                Let’s talk <span aria-hidden="true">↗</span>
+                Email me <span aria-hidden="true">↗</span>
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a
+                className="button ghost"
+                href="https://www.linkedin.com/in/jesus-bm/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                LinkedIn <span aria-hidden="true">↗</span>
               </a>
             </Magnetic>
             <Magnetic>
