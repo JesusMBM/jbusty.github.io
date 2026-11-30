@@ -1,6 +1,6 @@
 ---
 name: verify-jbusty
-description: Drive the jbusty portfolio live GitHub Pages web UI at https://jesusmbm.github.io/jbusty.github.io/ to prove the redesigned identity (title, skip link, JBM wordmark, Research/About/Contact nav, "AI systems, examined closely." hero), the eight research cards, about, and contact. Use when verifying the published site, capturing dump-dom/screenshots, or checking App.jsx selectors.
+description: Drive the jbusty portfolio live GitHub Pages web UI at https://jesusmbm.github.io/jbusty.github.io/ to prove the redesigned identity (title, skip link, JBM wordmark, Research/About/Contact nav, "AI systems, examined closely." hero), the nine research cards, about, and contact. Use when verifying the published site, capturing dump-dom/screenshots, or checking App.jsx selectors.
 ---
 
 # Verify jbusty (live GitHub Pages)
@@ -32,7 +32,7 @@ cd .cursor/skills/verify-jbusty
 node control-jbusty.mjs doctor
 ```
 
-Shared instance: never activate mailto, never follow the eight research cards (same-origin /jbusty.github.io/research/... and /honeyquest/), never follow GitHub or LinkedIn.
+Shared instance: never activate mailto, never follow the research cards (same-origin /jbusty.github.io/research/... and /honeyquest/), never follow GitHub or LinkedIn.
 
 ## Doctor
 
@@ -54,7 +54,7 @@ Checks:
    - (wordmark-aria-label) a.wordmark href #top, aria-label "Jesus Bustillos-Molina home"
    - (primary-nav) nav#navigation aria-label "Primary" containing #work, #about, #contact
    - (h1-examined-closely) h1 text "AI systems, examined closely."
-   - (research-cards-8) exactly eight a.research-card with the expected title + href + target _blank (see features/work-research.md)
+   - (research-cards) exactly RESEARCH_CARDS.length (currently nine) a.research-card with the expected title + href + target _blank (see features/work-research.md)
    - (contact-mailto) mailto:jbustillosmolina@gmail.com
 4. Fail if any old identity is present (oldIdentity array): old-#hero-id, old-#projects, old-#skills, old-threat-hunt-copy, old-#main-content, old-#approach, old-signal-h1, old-netlify-cards.
 
@@ -69,10 +69,11 @@ Stable handles from live App.jsx (not leftover components):
 - button.menu-button — aria-controls navigation, aria-expanded, text Menu/Close (visible only under 640px)
 - nav#navigation.navigation — aria-label "Primary"; Research #work, About #about, Contact #contact
 - main#main — page landmark
-- section#top.hero — eyebrow "Jesus Bustillos-Molina"; h1 "AI systems, examined closely."; hero-description "I build and study AI agents..."; a.button.primary "Explore research" href #work; a.button "Get in touch" href #contact; figure.system-map "01 / How an AI agent works" (Information → AI agent → Tools, Checks); hero-baseline "AI systems / AI security / Cybersecurity" and "Wichita, Kansas"
-- section#work.research — eyebrow "01 / Selected research"; h2 "Understand the systems you use."; eight a.research-card (first is .featured), all new tab, all same-origin
-- section#about.about — eyebrow "02 / About"; h2 "Curiosity, with a security mindset."; Textron Aviation; dl.credentials (Education, Continuing study, Certification); capabilities Build / Check / Protect / Investigate
-- section#contact.contact — eyebrow "03 / Contact"; h2 "Something worth figuring out?"; "Let’s talk" mailto; footer copyright year; GitHub https://github.com/JesusMBM; LinkedIn https://www.linkedin.com/in/jesus-bm/; Back to top href #top
+- div.lotus-gate (role dialog, aria-label "Portfolio welcome screen") — full-screen ASCII lotus intro over the page when the URL has no hash or #top: "Jesus Bustillos-Molina", "Enter portfolio →", "Skip intro". It is in dump-dom; a no-hash screenshot shows only the gate.
+- section#top.hero — eyebrow "Jesus Bustillos-Molina · Cybersecurity & Applied AI"; h1 "AI systems, examined closely."; hero-description "Cybersecurity Analyst at Textron Aviation building AI security automation..."; a.button.primary "Explore research" href #work; LinkedIn button; a.button "Get in touch" href #contact; hero-proof (Textron Aviation, 09 Guides, CC · CySA+); figure.system-map.resume-snapshot "At a glance" card (role, CVE Intelligence Monitor, "Browse all 09 →" #work, "Full experience ↓" #about); ASCII HUD (ASCII / Stars / Folds / Dotted / Pause / Lotus); hero-baseline "AI systems / AI security / Cybersecurity" and "Wichita, Kansas"
+- section#work.research — eyebrow "01 / Selected research"; h2 "Understand the systems you use."; filter-bar tabs (All / AI Security / AI Systems / Economics & Infrastructure); three research-group blocks (01 – 05, 06 – 07, 08 – 09); nine a.research-card (card 01 is .featured), all new tab, all same-origin
+- section#about.about — eyebrow "02 / About"; h2 "Curiosity, with a security mindset."; Textron Aviation; credentials (Education, Certifications, Languages & Links); "Experience & Selected Builds" list; "Technical Skills" groups Security and Development
+- section#contact.contact — eyebrow "03 / Contact"; h2 "Something worth figuring out?"; "Email me ↗" mailto; LinkedIn; "Copy email" button; footer copyright year; GitHub https://github.com/JesusMBM; LinkedIn https://www.linkedin.com/in/jesus-bm/; Back to top href #top
 
 Commands (from the skill directory):
 
