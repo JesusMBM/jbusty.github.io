@@ -23,16 +23,19 @@ const NODE_WATCHDOG_MS = 40000
 
 const EXPECTED_TITLE = "Jesus Bustillos-Molina — AI Systems / Cybersecurity"
 
-// Seven research cards from src/projects.js. Cards 01-06 are same-origin under
-// BASE_URL research/; card 07 (Honeyquest) is an absolute same-origin URL.
+// Research cards from src/projects.js, in DOM order (01-09). Card 04 (Honeyquest) is an
+// absolute same-origin URL; the rest are BASE_URL research/ paths. Doctor requires exactly
+// RESEARCH_CARDS.length cards, so update this list when projects.js changes.
 const RESEARCH_CARDS = [
-  { n: "01", title: "How AI agents work", href: "/jbusty.github.io/research/jbm-agent-architecture/" },
-  { n: "02", title: "When AI agents cross security boundaries", href: "/jbusty.github.io/research/jbm-agent-sandbox-review/" },
-  { n: "03", title: "What “open” means for an AI model", href: "/jbusty.github.io/research/jbm-open-models-explained/" },
-  { n: "04", title: "What an AI agent actually costs", href: "/jbusty.github.io/research/jbm-harness-economics/" },
+  { n: "01", title: "The rise of CVEs in correlation to AI (cyber) capabilities", href: "/jbusty.github.io/research/jbm-cve-ai-correlation/" },
+  { n: "02", title: "When AI agents become cyber capabilities", href: "/jbusty.github.io/research/jbm-ai-cybersecurity-frontier/" },
+  { n: "03", title: "When AI agents cross security boundaries", href: "/jbusty.github.io/research/jbm-agent-sandbox-review/" },
+  { n: "04", title: "Can decoys mislead AI attackers?", href: "https://jesusmbm.github.io/jbusty.github.io/honeyquest/" },
   { n: "05", title: "How teams build safer software", href: "/jbusty.github.io/research/jbm-secure-sdlc/" },
-  { n: "06", title: "How satellite systems stay secure", href: "/jbusty.github.io/research/jbm-satellite-cyber/" },
-  { n: "07", title: "Can decoys mislead AI attackers?", href: "https://jesusmbm.github.io/jbusty.github.io/honeyquest/" },
+  { n: "06", title: "How AI agents work", href: "/jbusty.github.io/research/jbm-agent-architecture/" },
+  { n: "07", title: "What “open” means for an AI model", href: "/jbusty.github.io/research/jbm-open-models-explained/" },
+  { n: "08", title: "What an AI agent actually costs", href: "/jbusty.github.io/research/jbm-harness-economics/" },
+  { n: "09", title: "How satellite systems stay secure", href: "/jbusty.github.io/research/jbm-satellite-cyber/" },
 ]
 
 const REQUIRED_MARKERS = [
@@ -53,7 +56,7 @@ const REQUIRED_MARKERS = [
       const m = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)
       return !!m && /AI systems,\s*examined closely\./.test(stripTags(m[1]))
     } },
-  { id: "research-cards-7", test: (html) => researchCardReport(html).ok },
+  { id: "research-cards", test: (html) => researchCardReport(html).ok },
   { id: "contact-mailto", test: (html) => /href=["']mailto:jbustillosmolina@gmail\.com["']/i.test(html) },
 ]
 
@@ -219,14 +222,9 @@ function isLiveHost(url) {
   return hostnameOf(url) === LIVE_HOST
 }
 
-function chromeProfileDir() {
-  const dir = path.join("/tmp", "verify-jbusty-chrome-" + process.pid + "-" + Date.now())
-  fs.mkdirSync(dir, { recursive: true })
-  return dir
-}
-
-function chromeCommonArgs({ createProfile = false } = {}) {
-  const profile = createProfile ? chromeProfileDir() : "/tmp/verify-jbusty-chrome-profile"
+function chromeCommonArgs() {
+  // Omit --user-data-dir: with a profile dir, headless dump-dom/screenshot hang past the
+  // 40s watchdog on this box; the same flags without a profile finish in ~1s.
   return [
     "--headless=new",
     "--no-sandbox",
@@ -235,7 +233,6 @@ function chromeCommonArgs({ createProfile = false } = {}) {
     `--timeout=${CHROME_TIMEOUT_MS}`,
     `--virtual-time-budget=${VIRTUAL_TIME_MS}`,
     `--window-size=${WINDOW}`,
-    `--user-data-dir=${profile}`,
   ]
 }
 
@@ -320,7 +317,7 @@ function stamp(kind) {
 }
 
 function runChrome({ extraArgs, url, stderrName, dryRun }) {
-  const args = [...chromeCommonArgs({ createProfile: !dryRun }), ...extraArgs, url]
+  const args = [...chromeCommonArgs(), ...extraArgs, url]
   if (dryRun) {
     return { dryRun: true, chrome: CHROME_BIN, argv: args, url }
   }
@@ -421,7 +418,7 @@ function refuseOutbound(url, base) {
       reason: "verification stays on live Pages; GitHub, LinkedIn, and other origins must not be followed",
     })
   }
-  // All seven research cards are same-origin (/research/..., /honeyquest/). Stay on the SPA home path.
+  // All research cards are same-origin (/research/..., /honeyquest/). Stay on the SPA home path.
   const homePath = normalizePathname(origin.pathname)
   const targetPath = normalizePathname(target.pathname)
   if (targetPath !== homePath) {
