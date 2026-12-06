@@ -1,16 +1,43 @@
-# React + Vite
+# Jesus Bustillos-Molina — portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Leptos client-side app compiled to WebAssembly with [Trunk](https://trunkrs.dev/). The GitHub Pages artifact is `dist/`, served from `/jbusty.github.io/`.
 
-Currently, two official plugins are available:
+## Prerequisites
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Rustup with the stable toolchain
+- The `wasm32-unknown-unknown` target: `rustup target add wasm32-unknown-unknown`
+- Trunk 0.22.x (`cargo install trunk --locked`, or a [prebuilt release](https://github.com/trunk-rs/trunk/releases/tag/v0.22.2))
 
-## React Compiler
+On Windows, `cargo` and `rustc` live in `%USERPROFILE%\.cargo\bin`. Add that directory to `PATH`. `wasm32-unknown-unknown` does not need the MSVC linker. Installing Trunk from source does. If `cargo install trunk` cannot link, download `trunk-x86_64-pc-windows-msvc.zip` and run that `trunk.exe`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Build and run
 
-## Expanding the ESLint configuration
+From the repository root:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+cargo test --workspace
+trunk build --release
+```
+
+`trunk build --release` writes `dist/`, including the portfolio wasm bundle and the research pages under `dist/research/`. That directory is what GitHub Pages publishes.
+
+Local production preview (assets are prefixed with `/jbusty.github.io/`):
+
+```bash
+trunk build --release
+```
+
+Serve the parent of a `jbusty.github.io` folder whose contents are `dist/`, then open `http://127.0.0.1:4173/jbusty.github.io/`.
+
+Day-to-day development without the project base path:
+
+```bash
+trunk serve --public-url /
+```
+
+## Layout
+
+- `crates/site` — Leptos CSR crate. `main.rs` mounts `App` into `#root`.
+- `crates/site/src/sections` and `crates/site/src/motion` — UI modules. Until those `mod.rs` files exist, the crate compiles against stubs.
+- `crates/site/styles` — stylesheet directory. Link `site.css` from `index.html` with `<link data-trunk rel="css" href="crates/site/styles/site.css" />` when it is added.
+- `crates/research-pack` — native helper. A `Cargo.toml` there joins the workspace through `members = ["crates/*"]`.

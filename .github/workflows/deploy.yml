@@ -1,8 +1,6 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,12 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: 24
-          cache: npm
-      - run: npm install --no-audit --no-fund
-      - run: npm run build
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Trunk
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/trunk.tar.gz \
+            https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz
+          mkdir -p /tmp/trunk-extract
+          tar -xzf /tmp/trunk.tar.gz -C /tmp/trunk-extract
+          sudo install -m 0755 "$(find /tmp/trunk-extract -type f -name trunk -print -quit)" /usr/local/bin/trunk
+          trunk --version
+      - name: Test
+        run: cargo test --workspace
+      - name: Build site
+        run: trunk build --release
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:

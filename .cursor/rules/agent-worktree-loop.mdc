@@ -1,0 +1,23 @@
+---
+description: Always-on agent workflow for git worktrees, babyproofing, sandbox testing, recursive check-learn-improve loops, parallel same-project agents, and a final combine.
+alwaysApply: true
+---
+
+# Agent worktree loop
+
+Follow `.cursor/skills/agent-worktree-loop/SKILL.md` on every coding, verification, or multi-agent task in this repo.
+
+## Canonical recipe
+
+Use git worktree, babyproof the project, have recursive loops of agents checking, learning, and improving, if multiple agents are being used give each the same project so they can work parallel, and then at the end combine the project. Also use sandbox environments to test things.
+
+## Required sequence
+
+1. **Babyproof** the primary checkout before any edit: record branch, HEAD, dirty files, protected identity, and the done check.
+2. **Isolate** each writing agent in its own git worktree that contains the **same full project**. Never let two writing agents share one working tree.
+3. **Sandbox** each worktree: install, build, and preview on a unique local port. Run checks against that sandbox URL.
+4. **Loop** inside each sandbox: check → learn → improve → re-check until the local done check passes.
+5. **Combine** every worktree result into the primary checkout, then sandbox and loop again on the combined project.
+6. **Finish** only after babyproof and sandbox checks pass on the combined tree. Treat the live GitHub Pages site as production. Do not commit or push unless the user asked.
+
+Keep the primary checkout readable. Parallel writers edit worktrees and test in their own sandboxes. The parent agent owns the combine step.

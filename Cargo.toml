@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+# Every crate under crates/ joins the workspace, including crates/research-pack
+# once that native helper's Cargo.toml exists.
+members = ["crates/*"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
