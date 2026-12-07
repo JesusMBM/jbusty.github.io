@@ -1,0 +1,9 @@
+[build]
+target = "index.html"
+dist = "dist"
+# GitHub Pages project site. Asset URLs are rooted here, so dist/ is the artifact.
+public_url = "/jbusty.github.io/"
+filehash = true
+
+# Research HTML is copied by the index.html copy-dir links into dist/research.
+# crates/research-pack can later generate those pages; Trunk still emits dist/.

@@ -9,8 +9,16 @@ lerna-debug.log*
 
 node_modules
 dist
+/dist
 dist-ssr
 *.local
+
+# Rust
+/target
+
+# Isolated agent worktrees and sandbox evidence
+.worktrees/
+.sandbox/
 
 # Editor directories and files
 .vscode/*

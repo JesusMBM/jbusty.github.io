@@ -30,7 +30,7 @@ Preconditions:
 ## Gotchas
 
 - The 2026-11-29 redesign replaced capabilities Build / Check / Protect / Investigate with Experience and Technical Skills. Do not report those four h3s missing.
-- Unused About.jsx is not the live section; the live one is src/sections/AboutSection.jsx.
+- Legacy src/components/About.jsx and src/sections/AboutSection.jsx are not built. The live section is crates/site/src/sections/about.rs (copy lists EXPERIENCE, SECURITY_SKILLS, DEVELOPMENT_SKILLS in crates/site/src/data.rs).
 - The intro uses a typographic apostrophe (I’m). Prefer ASCII-stable strings such as Textron Aviation and Kansas State University.
 - The h2 contains a <br>; match "a security mindset" rather than the full heading in raw HTML.
 - Quote `--url '#about'`. Unquoted `#about` is a shell comment.

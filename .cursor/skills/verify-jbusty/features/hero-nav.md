@@ -1,6 +1,6 @@
 # Hero and primary navigation
 
-The live header and #top hero let a visitor skip to content, return home via the JBM wordmark, open the primary nav (a Menu button on narrow screens), and jump to Research, About, or Contact — with the redesigned App.jsx hero ("AI systems, examined closely.") and its "At a glance" resume card, behind a full-screen ASCII lotus intro on no-hash loads, not the unused hero component or the pre-redesign "I find the signal" hero.
+The live header and #top hero let a visitor skip to content, return home via the JBM wordmark, open the primary nav (a Menu button on narrow screens), and jump to Research, About, or Contact — with the redesigned hero (crates/site/src/sections/{header,hero}.rs) ("AI systems, examined closely.") and its "At a glance" resume card, behind a full-screen ASCII lotus intro on no-hash loads, not the unused hero component or the pre-redesign "I find the signal" hero.
 
 ## Sub-features
 
@@ -8,7 +8,7 @@ The live header and #top hero let a visitor skip to content, return home via the
 - `wordmark-home` is a.wordmark href #top aria-label "Jesus Bustillos-Molina home" with visible text "JBM / Independent research" (caption hidden under 900px).
 - `menu-button` is button.menu-button (aria-controls="navigation", aria-expanded, text Menu/Close); only displayed under 640px.
 - `primary-nav` is nav#navigation aria-label "Primary" with Research #work, About #about, Contact #contact.
-- `lotus-gate` is div.lotus-gate role dialog aria-label "Portfolio welcome screen": "Jesus Bustillos-Molina", "Enter portfolio →", "Skip intro". Shown only when the URL has no hash or #top.
+- `lotus-gate` is div.lotus-gate role dialog aria-label "Portfolio welcome screen": "Jesus Bustillos-Molina", "Enter portfolio →", "Skip intro ─┘". Visible only when the URL has no hash or #top (data::gate_starts_open in crates/site/src/data.rs; DOM built in crates/site/src/ascii/lotus.rs). It is always in dump-dom inside div.lotus-gate-host; otherwise it has aria-hidden="true" and display: none.
 - `hero-copy` is section#top.hero: eyebrow "Jesus Bustillos-Molina · Cybersecurity & Applied AI", h1 "AI systems, examined closely.", description beginning "Cybersecurity Analyst at Textron Aviation".
 - `hero-actions` are a.button.primary "Explore research ↓" href #work, "LinkedIn ↗" to https://www.linkedin.com/in/jesus-bm/, and "Get in touch" href #contact.
 - `hero-proof` lists Textron Aviation / Cybersecurity Analyst, 09 Guides, CC · CySA+.
@@ -44,7 +44,7 @@ Preconditions:
 
 ## Gotchas
 
-- Leftover Hero.jsx / Nav.jsx use #hero and different copy; the pre-redesign App.jsx used #main-content, .brand, .menu-toggle, #nav-links and "I find the signal". Any of those in dump-dom is old identity and fails doctor.
+- The legacy src/components/Hero.jsx and Nav.jsx (not built) use #hero and different copy; the pre-redesign App.jsx used #main-content, .brand, .menu-toggle, #nav-links and "I find the signal". Any of those in dump-dom is old identity and fails doctor.
 - The skip link target is #main (not #main-content) and its text is "Skip to content" (not "Skip to main content").
 - The h1 has a line break and a span: "AI systems,<br><span>examined closely.</span>". Assert on stripped text, not raw HTML.
 - button.menu-button exists in the DOM at every width but is display:none above 640px; the 1280x800 screenshot shows inline nav. Activating it on live is refused.

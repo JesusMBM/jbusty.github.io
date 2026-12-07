@@ -1,19 +1,19 @@
 ---
 name: verify-jbusty
-description: Drive the jbusty portfolio live GitHub Pages web UI at https://jesusmbm.github.io/jbusty.github.io/ to prove the redesigned identity (title, skip link, JBM wordmark, Research/About/Contact nav, "AI systems, examined closely." hero), the nine research cards, about, and contact. Use when verifying the published site, capturing dump-dom/screenshots, or checking App.jsx selectors.
+description: Drive the jbusty portfolio live GitHub Pages web UI at https://jesusmbm.github.io/jbusty.github.io/ to prove the redesigned identity (title, skip link, JBM wordmark, Research/About/Contact nav, "AI systems, examined closely." hero), the nine research cards, about, and contact. Use when verifying the published site, capturing dump-dom/screenshots, or checking the selectors rendered by the Rust site in crates/site.
 ---
 
 # Verify jbusty (live GitHub Pages)
 
-Agent-facing control skill for the published Jesus Bustillos-Molina portfolio. The live surface is the Vite+React SPA in src/App.jsx (cards from src/projects.js), served at https://jesusmbm.github.io/jbusty.github.io/ (base path /jbusty.github.io/). index.html is a shell that sets the title; identity lives in the rendered DOM.
+Agent-facing control skill for the published Jesus Bustillos-Molina portfolio. Since main 724119e2 (the Rust rewrite) the live surface is a Leptos (Rust/WASM) client-side app built by Trunk. Root component: crates/site/src/app.rs; sections in crates/site/src/sections/{header,hero,research,about,contact}.rs; copy, nav links, and the nine research cards in crates/site/src/data.rs (PROJECTS); styles in crates/site/styles/site.css. It is served at https://jesusmbm.github.io/jbusty.github.io/ (base path /jbusty.github.io/). Root index.html (Trunk entry) sets the title and an empty div#root; identity lives in the DOM that WASM renders into it, so curl of the page shows no cards and only dump-dom is proof.
 
 This skill drives the shared public Pages instance only.
 
-Leftover unused files in src/components/ (Hero, Nav, Projects, Skills, ...) describe an old design. Do not treat those files as the live UI. The pre-redesign App.jsx (#main-content, "I find the signal", #approach statement, Netlify project cards) is also gone.
+The old Vite+React tree is still in the repo but is not built or published: src/App.jsx, src/projects.js, src/sections/*.jsx, src/components/*. Do not cite those files as the live UI. The pre-redesign design (#main-content, "I find the signal", #approach statement, Netlify project cards) is gone too.
 
 Doctor fails if dump-dom shows any old identity: leftover component ids (hero, projects, skills), or pre-redesign markers (main-content, approach, "I find the signal", jbm-*.netlify.app card hrefs).
 
-A package.json script named dev (vite) exists but this skill does not start a local server. Never mutate the shared instance.
+package.json scripts dev and build (vite) are the legacy toolchain. The published build is Trunk (Trunk.toml, .github/workflows/deploy-pages.yml). This skill does not build or serve a local copy; a local trunk build is unverified here. Never mutate the shared instance.
 
 Helper (executable): .cursor/skills/verify-jbusty/control-jbusty.mjs
 
@@ -62,14 +62,14 @@ JSON fields: ok, url, status, title, markers.found, markers.missing, researchCar
 
 ## Drive
 
-Stable handles from live App.jsx (not leftover components):
+Stable handles rendered by the Leptos components (not the legacy src/ tree):
 
 - a.skip-link — href #main, text "Skip to content"
 - a.wordmark — href #top, aria-label "Jesus Bustillos-Molina home", visible text "JBM / Independent research"
 - button.menu-button — aria-controls navigation, aria-expanded, text Menu/Close (visible only under 640px)
 - nav#navigation.navigation — aria-label "Primary"; Research #work, About #about, Contact #contact
 - main#main — page landmark
-- div.lotus-gate (role dialog, aria-label "Portfolio welcome screen") — full-screen ASCII lotus intro over the page when the URL has no hash or #top: "Jesus Bustillos-Molina", "Enter portfolio →", "Skip intro". It is in dump-dom; a no-hash screenshot shows only the gate.
+- div.lotus-gate (role dialog, aria-label "Portfolio welcome screen") — full-screen ASCII lotus intro over the page when the URL has no hash or #top (data::gate_starts_open in crates/site/src/data.rs): "Jesus Bustillos-Molina", "Enter portfolio →", "Skip intro ─┘". The gate is built by crates/site/src/ascii/lotus.rs inside div.lotus-gate-host on every load. With any other hash it stays in dump-dom but carries aria-hidden="true" and style="display: none;"; with no hash or #top it has aria-hidden="false". A no-hash screenshot shows only the gate.
 - section#top.hero — eyebrow "Jesus Bustillos-Molina · Cybersecurity & Applied AI"; h1 "AI systems, examined closely."; hero-description "Cybersecurity Analyst at Textron Aviation building AI security automation..."; a.button.primary "Explore research" href #work; LinkedIn button; a.button "Get in touch" href #contact; hero-proof (Textron Aviation, 09 Guides, CC · CySA+); figure.system-map.resume-snapshot "At a glance" card (role, CVE Intelligence Monitor, "Browse all 09 →" #work, "Full experience ↓" #about); ASCII HUD (ASCII / Stars / Folds / Dotted / Pause / Lotus); hero-baseline "AI systems / AI security / Cybersecurity" and "Wichita, Kansas"
 - section#work.research — eyebrow "01 / Selected research"; h2 "Understand the systems you use."; filter-bar tabs (All / AI Security / AI Systems / Economics & Infrastructure); three research-group blocks (01 – 05, 06 – 07, 08 – 09); nine a.research-card (card 01 is .featured), all new tab, all same-origin
 - section#about.about — eyebrow "02 / About"; h2 "Curiosity, with a security mindset."; Textron Aviation; credentials (Education, Certifications, Languages & Links); "Experience & Selected Builds" list; "Technical Skills" groups Security and Development
@@ -99,9 +99,9 @@ Named directory: /tmp/verify-jbusty-evidence/ (override with $VERIFY_JBUSTY_EVID
 
 Proof standards:
 
-- Exercise the real user path: live Pages in headless Chrome, not leftover component files, not a local Vite server, not internal setters.
+- Exercise the real user path: live Pages in headless Chrome, not the legacy src/ files, not a local Vite or Trunk server, not internal setters.
 - Capture the action and the resulting state: dump-dom / snapshot extract plus screenshot, not only a final PNG.
-- Identity must match the App.jsx markers above. A screenshot without those ids in dump-dom is not proof.
+- Identity must match the markers above. A screenshot without those ids in dump-dom is not proof.
 - This SPA is static. Proof is DOM contents (titles, hrefs, aria-labels) and PNG bytes. Mailto, research, and social tabs are asserted in the snapshot, never opened.
 - Mocks: none. Public static site.
 - --dry-run must not launch chrome. Confirm by observing no new chrome pid and no new dump-dom file.

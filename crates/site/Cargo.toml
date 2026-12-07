@@ -1,0 +1,52 @@
+[package]
+name = "site"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Jesus Bustillos-Molina portfolio (Leptos CSR)"
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "site"
+path = "src/main.rs"
+
+[dependencies]
+console_error_panic_hook = "0.1"
+js-sys = "0.3"
+send_wrapper = "0.6"
+leptos = { version = "0.8", features = ["csr"] }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "AddEventListenerOptions",
+    "CanvasGradient",
+    "CanvasRenderingContext2d",
+    "Clipboard",
+    "CssStyleDeclaration",
+    "Document",
+    "DomRect",
+    "Element",
+    "Event",
+    "EventInit",
+    "EventTarget",
+    "HtmlButtonElement",
+    "HtmlCanvasElement",
+    "HtmlCollection",
+    "HtmlElement",
+    "ImageData",
+    "IntersectionObserver",
+    "IntersectionObserverEntry",
+    "IntersectionObserverInit",
+    "KeyboardEvent",
+    "Location",
+    "MediaQueryList",
+    "Navigator",
+    "Node",
+    "Performance",
+    "PointerEvent",
+    "ResizeObserver",
+    "Window",
+    "console",
+] }

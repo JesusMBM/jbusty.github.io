@@ -1,18 +1,76 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f2ec" />
-    <meta name="description" content="Jesus Bustillos-Molina — Independent research on AI agent architecture, economics, and security." />
+    <meta name="theme-color" content="#08060f" />
+    <meta
+      name="description"
+      content="Jesus Bustillos-Molina — Independent research on AI agent architecture, economics, and security."
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <title>Jesus Bustillos-Molina — AI Systems / Cybersecurity</title>
+    <link data-trunk rel="rust" href="crates/site/Cargo.toml" data-bin="site" data-wasm-opt="z" />
+    <link data-trunk rel="copy-file" href="public/favicon.svg" />
+    <link data-trunk rel="copy-file" href="public/icons.svg" />
+    <link data-trunk rel="copy-dir" href="public/honeyquest" data-target-path="honeyquest" />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="connected-sites/jbm-agent-architecture"
+      data-target-path="research/jbm-agent-architecture"
+    />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="connected-sites/jbm-agent-sandbox-review"
+      data-target-path="research/jbm-agent-sandbox-review"
+    />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="connected-sites/jbm-open-models-explained"
+      data-target-path="research/jbm-open-models-explained"
+    />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="connected-sites/jbm-harness-economics"
+      data-target-path="research/jbm-harness-economics"
+    />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="connected-sites/jbm-secure-sdlc"
+      data-target-path="research/jbm-secure-sdlc"
+    />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="connected-sites/jbm-satellite-cyber"
+      data-target-path="research/jbm-satellite-cyber"
+    />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="research/jbm-ai-cybersecurity-frontier"
+      data-target-path="research/jbm-ai-cybersecurity-frontier"
+    />
+    <link
+      data-trunk
+      rel="copy-dir"
+      href="research/jbm-cve-ai-correlation"
+      data-target-path="research/jbm-cve-ai-correlation"
+    />
+    <link data-trunk rel="css" href="crates/site/styles/site.css" />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

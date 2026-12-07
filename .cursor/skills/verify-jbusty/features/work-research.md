@@ -39,8 +39,8 @@ Preconditions:
 ## Gotchas
 
 - The list was renumbered on 2026-11-29: the CVE dossier is now 01 and featured, Honeyquest is 04, satellites is 09. Older evidence with "08 before 07" or seven/eight cards is stale.
-- RESEARCH_CARDS in control-jbusty.mjs mirrors src/projects.js. When projects.js gains or drops a card, update that list; doctor checks the count against its length.
+- RESEARCH_CARDS in control-jbusty.mjs mirrors PROJECTS in crates/site/src/data.rs (rendered by crates/site/src/sections/research.rs). When data.rs gains or drops a card, update that list; doctor checks the count against its length.
 - Cards are no longer on Netlify. Any https://jbm-*.netlify.app href is pre-redesign identity and fails doctor (old-netlify-cards).
-- Card hrefs other than 04 are root-relative (/jbusty.github.io/research/...) in dump-dom because they come from Vite BASE_URL; card 04 is absolute. Match the exact strings above.
+- Card hrefs other than 04 are root-relative (/jbusty.github.io/research/...) in dump-dom because data.rs hard-codes them with the /jbusty.github.io/ prefix (BASE); card 04 is a full https URL. Match the exact strings above.
 - Card 07 title uses typographic quotes: What “open” means for an AI model. Assert that exact string.
 - Only card 01 has class featured. It is still an a.research-card. Filtering to AI Systems or Economics removes the featured class; live verification never filters.

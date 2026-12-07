@@ -1,20 +1,20 @@
 # jbusty verification map
 
-This directory is the maintained source for verifying the user-facing behavior of the live jbusty portfolio (redesigned App.jsx, PRs #11-#12). Read the index before driving the app, then use the matching feature file as the recipe.
+This directory is the maintained source for verifying the user-facing behavior of the live jbusty portfolio (Rust/Leptos site in crates/site since main 724119e2). Read the index before driving the app, then use the matching feature file as the recipe.
 
 ## Baseline preconditions
 
-- Target the live URL https://jesusmbm.github.io/jbusty.github.io/ (trailing slash). Do not start a local Vite server.
-- Run node control-jbusty.mjs doctor from .cursor/skills/verify-jbusty/ and require ok true (HTTP 200 plus App.jsx identity: title, skip-link, #main, #top, #work, #about, #contact, wordmark-aria-label, primary-nav, h1-examined-closely, research-cards, contact-mailto; no oldIdentity).
+- Target the live URL https://jesusmbm.github.io/jbusty.github.io/ (trailing slash). Do not start a local Vite or Trunk server.
+- Run node control-jbusty.mjs doctor from .cursor/skills/verify-jbusty/ and require ok true (HTTP 200 plus the rendered identity: title, skip-link, #main, #top, #work, #about, #contact, wordmark-aria-label, primary-nav, h1-examined-closely, research-cards, contact-mailto; no oldIdentity).
 - Never activate controls on live Pages. Menu, mailto, research cards, and social links are shared public surface.
 - Drive only through control-jbusty.mjs (headless /usr/bin/google-chrome dump-dom / screenshot).
 - Evidence lands in /tmp/verify-jbusty-evidence/ (or $VERIFY_JBUSTY_EVIDENCE). Cleanup must not delete it.
-- Unused files in src/components/ describe an old id-hero / projects / skills design. The pre-redesign App.jsx (#main-content, "I find the signal", #approach, Netlify cards) is gone too. Neither is the live UI.
+- The legacy Vite+React files (src/App.jsx, src/projects.js, src/sections/*.jsx, src/components/*) are still in the repo but are not built; src/components/ also describes an old id-hero / projects / skills design. The pre-redesign page (#main-content, "I find the signal", #approach, Netlify cards) is gone too. None of it is the live UI. Source of truth is crates/site/src/{app.rs,data.rs,sections/*.rs,ascii/lotus.rs}.
 
 ## Driving conventions
 
 - Start every recipe from a passing doctor unless the feature file says otherwise.
-- Prefer the live handles in each feature file (ids, aria-labels, hrefs) over coordinates or leftover component selectors.
+- Prefer the live handles in each feature file (ids, aria-labels, hrefs) over coordinates or legacy component selectors.
 - Treat every command as literal. Keep quoted names and flags unchanged.
 - Run browser actions through node control-jbusty.mjs (doctor, snapshot, screenshot, goto).
 - Resolve in-page movement with `goto --url '#work'` (or `goto work`) and the same for #top, #main, #about, #contact. Quote hashes; unquoted # is a shell comment. Do not goto /jbusty.github.io/research/..., /honeyquest/, GitHub, or LinkedIn.

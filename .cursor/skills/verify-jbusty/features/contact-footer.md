@@ -36,7 +36,7 @@ Preconditions:
 ## Gotchas
 
 - "Open to AI systems work", "Let's talk." and "Let’s talk" are older copy. Live button text is "Email me ↗" since 2026-11-29. Match the mailto href, not the label.
-- Unused Contact.jsx is not the live footer; the live one is src/sections/ContactFooter.jsx. Assert #contact and "Something worth figuring out".
-- Copyright year is produced from the current calendar year in App.jsx. Do not hard-code a stale year.
+- Legacy src/components/Contact.jsx and src/sections/ContactFooter.jsx are not built. The live footer is crates/site/src/sections/contact.rs (EMAIL, LINKEDIN, GITHUB in crates/site/src/data.rs). Assert #contact and "Something worth figuring out".
+- Copyright year is the browser's current year (data::copyright_year, js_sys::Date). Do not hard-code a stale year.
 - GitHub and LinkedIn open in a new tab. Presence of those hrefs is the proof; do not dump-dom github.com or linkedin.com.
 - Quote `--url '#contact'`. Unquoted `#contact` is a shell comment.

@@ -5,7 +5,7 @@
  * Click is always refused on jesusmbm.github.io. Never follow outbound origins or same-origin
  * research paths (/research/..., /honeyquest/).
  *
- * Identity source: src/App.jsx + src/projects.js on main after the redesign (PRs #11-#12).
+ * Identity source: the Leptos site in crates/site (src/app.rs, src/data.rs, src/sections/*.rs, src/ascii/lotus.rs) on main since 724119e2.
  */
 import { spawn } from "node:child_process"
 import fs from "node:fs"
@@ -23,9 +23,9 @@ const NODE_WATCHDOG_MS = 40000
 
 const EXPECTED_TITLE = "Jesus Bustillos-Molina — AI Systems / Cybersecurity"
 
-// Research cards from src/projects.js, in DOM order (01-09). Card 04 (Honeyquest) is an
-// absolute same-origin URL; the rest are BASE_URL research/ paths. Doctor requires exactly
-// RESEARCH_CARDS.length cards, so update this list when projects.js changes.
+// Research cards from PROJECTS in crates/site/src/data.rs (rendered by crates/site/src/sections/research.rs), in DOM order (01-09). Card 04 (Honeyquest) is an
+// absolute same-origin URL; the rest are hard-coded /jbusty.github.io/research/ paths. Doctor requires exactly
+// RESEARCH_CARDS.length cards, so update this list when data.rs PROJECTS changes.
 const RESEARCH_CARDS = [
   { n: "01", title: "The rise of CVEs in correlation to AI (cyber) capabilities", href: "/jbusty.github.io/research/jbm-cve-ai-correlation/" },
   { n: "02", title: "When AI agents become cyber capabilities", href: "/jbusty.github.io/research/jbm-ai-cybersecurity-frontier/" },
@@ -60,7 +60,7 @@ const REQUIRED_MARKERS = [
   { id: "contact-mailto", test: (html) => /href=["']mailto:jbustillosmolina@gmail\.com["']/i.test(html) },
 ]
 
-// Leftover src/components/* (Hero/Projects/Skills) and the previous App.jsx design
+// Legacy src/components/* (Hero/Projects/Skills, not built) and the previous App.jsx design
 // (#main-content, "I find the signal", #approach statement, Netlify cards).
 const OLD_IDENTITY = [
   { id: "old-#hero-id", test: (html) => hasElemId(html, "hero") },
@@ -93,7 +93,7 @@ USAGE
   node control-jbusty.mjs [--help] [--dry-run] [--url BASE] <command> [flags]
 
 COMMANDS
-  doctor                 GET live URL + chrome dump-dom; assert redesigned App.jsx identity
+  doctor                 GET live URL + chrome dump-dom; assert redesigned site identity
   snapshot [--path FILE] dump-dom HTML + compact headings/links/ids extract
   screenshot [--path FILE]
                          chrome --screenshot at 1280x800
@@ -500,7 +500,7 @@ async function cmdDoctor(opts) {
   if (markers.oldFound.length) payload.oldIdentity = markers.oldFound
   if (!ok) {
     payload.error = markers.oldFound.length
-      ? "old identity in dump-dom (leftover components or pre-redesign App.jsx); redesigned App.jsx expected"
+      ? "old identity in dump-dom (legacy components or pre-redesign design); redesigned Rust site expected"
       : "doctor identity check failed"
     payload.dumpPath = dumpPath
     emit(payload)
