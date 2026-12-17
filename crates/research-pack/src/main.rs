@@ -85,6 +85,10 @@ Reads research/content/*.json, writes connected-sites/<slug>/ or
 public/honeyquest/, copies guide.css, guide.js, and calculations.mjs,
 then packages connected guides and the standalone dossiers into
 <dist>/research/<slug>/ and honeyquest into <dist>/honeyquest/.
+After the copy, each packaged subpage head is rewritten so its title,
+description, canonical, Open Graph, and Twitter tags describe that page
+on https://jesusmbm.github.io/jbusty.github.io/. Related-guide links in
+those copies point at the same Pages URLs.
 
 --dist defaults to <root>/dist. Run this after the Trunk site build so
 the packaged guides land beside the site output."

@@ -3,6 +3,7 @@ use std::path::Path;
 
 use crate::html::render_guide;
 use crate::load::load_guides;
+use crate::share::rewrite_published_share;
 
 pub const CONNECTED_SITES: &[&str] = &[
     "jbm-agent-architecture",
@@ -73,6 +74,7 @@ pub fn package_dist(root: &Path, dist: &Path) -> Result<(), String> {
         &root.join("public").join("honeyquest"),
         &dist.join("honeyquest"),
     )?;
+    rewrite_published_share(dist)?;
     Ok(())
 }
 

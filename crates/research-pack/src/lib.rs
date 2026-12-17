@@ -10,6 +10,7 @@ mod calc;
 mod html;
 mod load;
 mod package;
+mod share;
 mod validate;
 
 pub use calc::{estimate_cost, CostEstimate, CostModel, LongContext, Scenario};

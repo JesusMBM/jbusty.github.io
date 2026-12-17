@@ -8,7 +8,7 @@ pub fn guide_url(slug: &str) -> String {
     if slug == "honeyquest" {
         format!("{PORTFOLIO}honeyquest/")
     } else {
-        format!("https://{slug}.netlify.app/")
+        format!("{PORTFOLIO}research/{slug}/")
     }
 }
 
@@ -133,7 +133,7 @@ pub fn render_guide(guides: &[Guide], index: usize) -> Result<String, String> {
 
     Ok(format!(
         "<!doctype html>\n\
-<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#08060f\"><meta name=\"description\" content=\"{summary}\"><link rel=\"canonical\" href=\"{canonical}\"><title>{title} \u{2014} Jesus Bustillos-Molina</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"./guide.css\"></head>\n\
+<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#08060f\"><meta name=\"description\" content=\"{summary}\"><link rel=\"canonical\" href=\"{canonical}\"><meta property=\"og:title\" content=\"{title}\"><meta property=\"og:description\" content=\"{summary}\"><meta property=\"og:url\" content=\"{canonical}\"><meta property=\"og:type\" content=\"article\"><meta property=\"og:site_name\" content=\"JBM Research\"><meta name=\"twitter:card\" content=\"summary\"><meta name=\"twitter:title\" content=\"{title}\"><meta name=\"twitter:description\" content=\"{summary}\"><title>{title} \u{2014} Jesus Bustillos-Molina</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"./guide.css\"></head>\n\
 <body data-research=\"{slug}\"><div class=\"ambient-backdrop\" aria-hidden=\"true\"></div><div class=\"scroll-progress\" aria-hidden=\"true\"></div><a class=\"skip\" href=\"#main\">Skip to the guide</a>\n\
 <header class=\"site-header\"><a class=\"brand\" href=\"{PORTFOLIO}\"><b>JBM</b><span>\u{2190} Portfolio</span></a><details class=\"research-menu\"><summary>All guides</summary><nav aria-label=\"Research guides\">{nav}</nav></details></header>\n\
 <main id=\"main\"><section class=\"guide-hero\" id=\"top\"><p class=\"eyebrow\">{category}</p><h1>{title}</h1><p class=\"summary\">{summary}</p><p class=\"byline\">By Jesus Bustillos-Molina \u{00b7} Reviewed <time datetime=\"{reviewed}\">{reviewed_label}</time> \u{00b7} About {minutes} minutes</p><div class=\"takeaways\"><h2>Start here</h2><ul>{takeaways}</ul></div></section>\n\
@@ -331,14 +331,88 @@ mod tests {
     }
 
     #[test]
-    fn honeyquest_stays_on_the_portfolio_and_other_guides_use_netlify() {
-        assert_eq!(
-            guide_url("honeyquest"),
-            "https://jesusmbm.github.io/jbusty.github.io/honeyquest/"
-        );
+    fn honeyquest_stays_on_the_portfolio_and_other_guides_use_pages() {
+        let pages = "https://jesusmbm.github.io/jbusty.github.io/";
+        assert_eq!(guide_url("honeyquest"), format!("{pages}honeyquest/"));
         assert_eq!(
             guide_url("jbm-agent-architecture"),
-            "https://jbm-agent-architecture.netlify.app/"
+            format!("{pages}research/jbm-agent-architecture/")
         );
+        let guides = vec![
+            miniature(
+                "honeyquest",
+                "How AI models respond to security decoys",
+                "Honeyquest summary.",
+            ),
+            miniature(
+                "jbm-agent-architecture",
+                "How an AI agent gets a job done",
+                "Architecture summary.",
+            ),
+        ];
+        let honey = render_guide(&guides, 0).unwrap();
+        let architecture = render_guide(&guides, 1).unwrap();
+        assert_share(
+            &honey,
+            "How AI models respond to security decoys",
+            "Honeyquest summary.",
+            &format!("{pages}honeyquest/"),
+        );
+        assert_share(
+            &architecture,
+            "How an AI agent gets a job done",
+            "Architecture summary.",
+            &format!("{pages}research/jbm-agent-architecture/"),
+        );
+        assert!(architecture.contains(&format!("href=\"{pages}honeyquest/\"")));
+        assert!(honey.contains(&format!("<a class=\"brand\" href=\"{pages}\">")));
+        assert!(!honey.contains("netlify.app"));
+        assert!(!architecture.contains("netlify.app"));
+        assert!(!honey.contains("og:title\" content=\"Jesus Bustillos-Molina"));
+    }
+
+    fn miniature(slug: &str, title: &str, summary: &str) -> crate::load::Guide {
+        crate::load::Guide {
+            file_name: format!("{slug}.json"),
+            slug: slug.to_string(),
+            title: title.to_string(),
+            category: "Research".to_string(),
+            summary: summary.to_string(),
+            reviewed: "2026-12-16".to_string(),
+            reviewed_label: "December 16, 2026".to_string(),
+            review_note: "Notes.".to_string(),
+            takeaways: vec!["Start".to_string()],
+            sections: vec![crate::load::Section {
+                id: "start".to_string(),
+                title: "Start".to_string(),
+                aliases: Vec::new(),
+                blocks: vec![serde_json::json!({"type": "p", "text": "Body"})],
+            }],
+            glossary: vec![("Word".to_string(), "Meaning".to_string())],
+            sources: Vec::new(),
+            sections_json: serde_json::json!([{ "id": "start", "title": "Start" }]),
+        }
+    }
+
+    fn assert_share(html: &str, title: &str, summary: &str, url: &str) {
+        let pages = "https://jesusmbm.github.io/jbusty.github.io/";
+        assert_ne!(url, pages);
+        assert!(html.contains(&format!("<meta name=\"description\" content=\"{summary}\">")));
+        assert!(html.contains(&format!("<link rel=\"canonical\" href=\"{url}\">")));
+        assert!(html.contains(&format!("<meta property=\"og:title\" content=\"{title}\">")));
+        assert!(html.contains(&format!(
+            "<meta property=\"og:description\" content=\"{summary}\">"
+        )));
+        assert!(html.contains(&format!("<meta property=\"og:url\" content=\"{url}\">")));
+        assert!(html.contains("<meta property=\"og:type\" content=\"article\">"));
+        assert!(html.contains("<meta property=\"og:site_name\" content=\"JBM Research\">"));
+        assert!(html.contains("<meta name=\"twitter:card\" content=\"summary\">"));
+        assert!(html.contains(&format!("<meta name=\"twitter:title\" content=\"{title}\">")));
+        assert!(html.contains(&format!(
+            "<meta name=\"twitter:description\" content=\"{summary}\">"
+        )));
+        assert!(html.contains(&format!(
+            "<title>{title} \u{2014} Jesus Bustillos-Molina</title>"
+        )));
     }
 }
